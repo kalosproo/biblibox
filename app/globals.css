@@ -25,3 +25,14 @@ a { text-underline-offset: .24em; }
 .site-footer { border-top-width: 1px; color: var(--muted); }
 .landing { display: grid; align-content: center; min-height: 75svh; gap: 1.5rem; padding-block: 4rem; }
 .landing p { color: var(--muted); font-size: 1.125rem; }
+
+.form-page { width: min(100% - 2rem, 30rem); margin-inline: auto; padding-block: 4rem; display: grid; gap: 1.5rem; }
+.form-page h1 { font-size: clamp(2.25rem, 8vw, 4rem); }
+.form-stack { display: grid; gap: 1rem; }
+.form-stack label { display: grid; gap: .45rem; }
+.form-stack input:not([type=checkbox]), .form-stack textarea, .form-stack select { background: var(--surface); border: 1px solid var(--line); border-radius: .35rem; padding: .75rem; width: 100%; }
+.form-stack .checkbox-label { display: flex; gap: .65rem; align-items: center; }
+.form-links { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+.form-links a { text-decoration: underline; }
+.button { display: inline-flex; justify-content: center; align-items: center; width: fit-content; min-height: 2.75rem; padding: .55rem 1.25rem; background: var(--bone); color: var(--ink); border: 1px solid var(--bone); border-radius: .35rem; font-weight: 650; cursor: pointer; }
+.button.secondary { background: transparent; color: var(--bone); border-color: var(--line); }

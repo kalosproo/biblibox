@@ -1,0 +1,26 @@
+import type { Metadata } from 'next';
+import { authenticate } from '@/app/(auth)/actions';
+import { deleteAccount } from '@/app/profile-actions';
+import { ProfileForm } from '@/components/profile-form';
+import { requireProfile } from '@/lib/supabase/server';
+
+export const metadata: Metadata = { title: 'Settings', robots: { index: false, follow: false } };
+
+export default async function Settings({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const { profile } = await requireProfile();
+  return (
+    <section className="form-page">
+      <h1>Settings</h1>
+      <ProfileForm profile={profile} context="settings" notice={(await searchParams).notice} />
+      <form action={authenticate}><button className="button secondary" name="mode" value="logout">Sign out</button></form>
+      <section className="form-stack" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Delete your account</h2>
+        <p>This permanently removes your profile, watch history and shelves.</p>
+        <form action={deleteAccount} className="form-stack">
+          <label>Type DELETE to confirm<input name="confirmation" required autoComplete="off" /></label>
+          <button className="button secondary" type="submit">Delete account</button>
+        </form>
+      </section>
+    </section>
+  );
+}
