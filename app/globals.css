@@ -403,3 +403,19 @@ body:has(.archive-shell) > .site-footer { background: #161520; }
 }
 
 .auth-glass::before { inset:0; border-radius:inherit; }
+
+/* Responsive cinema controls */
+.cinema-categories a,.archive-filters button,.archive-filters select,.archive-nav-link,.archive-account,.button {
+  transition: transform .24s cubic-bezier(.2,.8,.2,1), background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.cinema-categories a:hover,.archive-filters button:hover { transform:translateY(-2px); border-color:#ed6971; box-shadow:0 8px 20px #0005; }
+.cinema-categories a:active,.archive-filters button:active,.button:active,.archive-account:active { transform:scale(.97); }
+.cinema-cover img { transition:transform .5s cubic-bezier(.2,.7,.2,1), filter .3s ease; }
+.archive-poster:hover .cinema-cover img { transform:scale(1.07); filter:brightness(1.08); }
+.archive-poster-meta strong { transition:color .2s ease; }
+.archive-poster:hover .archive-poster-meta strong { color:#ff999c; }
+.archive-search:focus-within { border-color:#e6636c; box-shadow:0 0 0 3px #df4c542b; }
+:focus-visible { outline:2px solid #ff9da3; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+ .cinema-categories a:hover,.archive-filters button:hover,.archive-poster:hover .cinema-cover img { transform:none; }
+}
