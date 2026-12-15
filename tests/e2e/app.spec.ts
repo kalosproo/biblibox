@@ -4,7 +4,7 @@ for (const width of [360, 1440]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
-      ['/', 'A library for everything you watch.'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
+      ['/', 'Your Cinema Library'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
       ['/reset-password', 'Reset your password'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
     ]) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -18,16 +18,27 @@ test('the sample catalogue and favicon appear under production CSP', async ({ pa
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const shelf = page.getByRole('region', { name: 'Sample shelf' });
   await expect(shelf.getByRole('link', { name: /Interstellar/ })).toHaveAttribute('href', '/title/movie/157336');
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toHaveAttribute('href', '/login');
+  await page.getByRole('button', { name: 'Compact list' }).click();
+  await expect(page.getByRole('button', { name: 'Compact list' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('searchbox')).toBeFocused();
   await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
   const favicon = await request.get('/favicon.ico');
   expect(favicon.ok()).toBe(true);
   expect(favicon.headers()['content-type']).toContain('icon');
-  await page.getByRole('link', { name: 'Start your collection' }).click();
-  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByRole('searchbox').fill('Interstellar');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(shelf.getByRole('link')).toHaveCount(1);
+  await shelf.getByRole('link', { name: /Interstellar/ }).click();
+  await expect(page.getByRole('heading', { name: 'Interstellar' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in to add this title' }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test('guest requests cannot reach account pages or private profile endpoints', async ({ request }) => {
-  for (const path of ['/home', '/library', '/lists', '/settings', '/stats', '/search', '/api/export?format=json']) {
+  expect((await request.get('/library')).status()).toBe(200);
+  for (const path of ['/home', '/lists', '/settings', '/stats', '/search', '/api/export?format=json']) {
     const response = await request.get(path, { maxRedirects: 0 });
     if (response.status() === 200) {
       // Next.js can stream a redirect inside a successful document response.

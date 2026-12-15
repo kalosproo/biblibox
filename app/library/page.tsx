@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { Poster } from '@/components/poster';
 import { titleHref } from '@/lib/artwork';
 import { loadEntries, statuses, types } from '@/lib/entries';
-import { requireProfile } from '@/lib/supabase/server';
+import { ArchiveShell } from '@/components/archive-shell';
+import PublicLibrary from '@/app/(marketing)/page';
+import { requireProfile, serverClient } from '@/lib/supabase/server';
 
 const filters = z.object({
   q: z.string().trim().max(100).catch(''), type: z.enum(types).or(z.literal('')).catch(''),
@@ -12,31 +14,37 @@ const filters = z.object({
   rating: z.enum(['', '2', '4', '6', '8', '10']).catch(''),
   sort: z.enum(['recent', 'title', 'rating', 'year']).catch('recent'),
   view: z.enum(['posters', 'list']).catch('posters'),
+  favorite: z.literal('1').optional().catch(undefined),
 });
 
 export const metadata = { title: 'Library', robots: { index: false } };
 
 export default async function Library({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { db, userId } = await requireProfile();
+  const sessionClient = await serverClient();
+  const claims = await sessionClient?.auth.getClaims();
+  if (!claims?.data?.claims.sub) return <PublicLibrary searchParams={searchParams} />;
+  const { db, userId, profile } = await requireProfile();
   const options = filters.parse(await searchParams);
   const entries = await loadEntries(db, userId);
   const genres = [...new Set(entries.flatMap(({ title }) => title.genres))].sort();
   const years = [...new Set(entries.flatMap(({ title }) => title.release_date ? [title.release_date.slice(0, 4)] : []))].sort().reverse();
-  const visible = entries.filter(({ title, type_override, status, rating }) =>
+  const visible = entries.filter(({ title, type_override, status, rating, is_favorite }) =>
     (!options.q || title.name.toLowerCase().includes(options.q.toLowerCase())) &&
     (!options.type || (type_override ?? title.media_type) === options.type) &&
     (!options.status || status === options.status) &&
     (!options.genre || title.genres.includes(options.genre)) &&
     (!options.year || title.release_date?.startsWith(options.year)) &&
-    (!options.rating || (rating ?? 0) >= Number(options.rating))
+    (!options.rating || (rating ?? 0) >= Number(options.rating)) &&
+    (!options.favorite || is_favorite)
   );
   if (options.sort === 'title') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
   if (options.sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   if (options.sort === 'year') visible.sort((a, b) => (b.title.release_date ?? '').localeCompare(a.title.release_date ?? ''));
 
   return (
-    <section className="container-width page-stack">
-      <h1>Library</h1>
+    <ArchiveShell profileName={profile.display_name ?? profile.username}>
+      <section className="container-width page-stack">
+      <h1>{options.favorite ? 'Favorites' : 'Library'}</h1>
       {entries.length > 0 && <form className="form-stack">
         <div className="filter-grid">
           <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
@@ -47,6 +55,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <label>Minimum rating<select name="rating" defaultValue={options.rating}><option value="">Any rating</option>{[2, 4, 6, 8, 10].map((rating) => <option key={rating}>{rating}</option>)}</select></label>
           <label>Sort by<select name="sort" defaultValue={options.sort}><option value="recent">Recently updated</option><option value="title">Title</option><option value="rating">Highest rating</option><option value="year">Release year</option></select></label>
           <label>View<select name="view" defaultValue={options.view}><option value="posters">Posters</option><option value="list">Compact list</option></select></label>
+          <label className="checkbox-label"><input type="checkbox" name="favorite" value="1" defaultChecked={options.favorite === '1'} /> Favorites only</label>
         </div>
         <div className="form-links"><button className="button">Apply filters</button><Link className="button secondary" href="/library">Clear</Link></div>
       </form>}
@@ -54,6 +63,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         !visible.length ? <p>No titles match these filters.</p> :
           options.view === 'posters' ? <div className="poster-grid">{visible.map(({ id, title, type_override }) => <Poster key={id} title={{ ...title, media_type: type_override ?? title.media_type }} />)}</div> :
             <ul className="compact-list">{visible.map((entry) => <li key={entry.id}><Link href={titleHref(entry.title)}>{entry.title.name}</Link><span>{entry.status}</span><span>{entry.rating ? `${entry.rating}/10` : 'Unrated'}</span></li>)}</ul>}
-    </section>
+      </section>
+    </ArchiveShell>
   );
 }

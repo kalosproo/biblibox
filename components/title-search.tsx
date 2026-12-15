@@ -5,8 +5,8 @@ import { Poster } from './poster';
 import { AddEntry } from './entry-forms';
 import type { TitleSummary } from '@/lib/providers/types';
 
-export function TitleSearch() {
-  const [query, setQuery] = useState('');
+export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState('');
   const [result, setResult] = useState<{ key: string; titles: TitleSummary[]; error?: string } | null>(null);
   const statusId = useId();

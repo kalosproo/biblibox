@@ -12,6 +12,7 @@ import { serverClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
 import { titleIdentity } from '@/lib/validation/title';
+import { sampleArchive } from '@/lib/sample-archive';
 
 export const dynamic = 'force-dynamic';
 type TitleProps = { params: Promise<{ kind: string; id: string }> };
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: TitleProps): Promise<Metadata
   const identity = titleIdentity.safeParse({ source: kind === 'anime' ? 'anilist' : 'tmdb', source_kind: kind, external_id: id });
   if (!identity.success) return { robots: { index: false } };
   const title = await getOrCacheTitle(identity.data).catch(() => null);
-  if (!title) return { robots: { index: false } };
+  const sample = sampleArchive.find(({ title }) => title.source_kind === kind && title.external_id === identity.data.external_id);
+  if (!title) return sample ? { title: sample.title.name } : { robots: { index: false } };
   return {
     title: title.name,
     description: title.overview ?? undefined,
@@ -33,8 +35,20 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const { kind, id } = await params;
   const identity = titleIdentity.safeParse({ source: kind === 'anime' ? 'anilist' : 'tmdb', source_kind: kind, external_id: id });
   if (!identity.success) notFound();
-  const title = await getOrCacheTitle(identity.data);
-  if (!title) notFound();
+  const title = await getOrCacheTitle(identity.data).catch(() => null);
+  if (!title) {
+    const item = sampleArchive.find(({ title }) => title.source_kind === kind && title.external_id === identity.data.external_id);
+    if (!item) notFound();
+    const cover = artwork(item.title.source, item.title.poster_path, 'w500');
+    return <article className="container-width page-stack">
+      <Link href="/#archive">← Browse the library</Link>
+      <div className="title-heading">
+        {cover && <Image className="title-backdrop" alt="" src={cover} width={192} height={288} preload />}
+        <div><h1>{item.title.name}</h1><p>{item.title.media_type} · {item.title.release_date?.slice(0,4)} · {item.genre}</p></div>
+      </div>
+      <Link className="button" href="/login">Sign in to add this title</Link>
+    </article>;
+  }
   const db = await serverClient();
   const session = await db?.auth.getClaims();
   const userId = session?.data?.claims.sub;

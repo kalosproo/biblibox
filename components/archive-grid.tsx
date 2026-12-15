@@ -1,0 +1,69 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { artwork, titleHref } from '@/lib/artwork';
+import type { TitleSummary } from '@/lib/providers/types';
+import { ArchiveIcon } from './archive-shell';
+
+export type ArchiveItem = {
+  title: TitleSummary;
+  genre?: string;
+  status?: string;
+  rating?: number | null;
+  favorite?: boolean;
+  backdrop?: string | null;
+  episodesWatched?: number;
+  episodeCount?: number | null;
+};
+
+const statuses = [
+  ['all', 'All'], ['completed', 'Completed'], ['watching', 'Watching'],
+  ['planned', 'Watchlist'], ['favorite', 'Favorites'],
+] as const;
+const labels: Record<string, string> = { planned: 'Watchlist', watching: 'Watching', completed: 'Completed', paused: 'Paused', dropped: 'Dropped' };
+
+export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveItem[]; preview: boolean; initialType: string }) {
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('recent');
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const visible = items.filter(item => (!initialType || item.title.media_type === initialType) && (filter === 'all' || (filter === 'favorite' ? item.favorite : item.status === filter)));
+  if (sort === 'name') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
+  if (sort === 'year') visible.sort((a, b) => (b.title.release_date || '').localeCompare(a.title.release_date || ''));
+  if (sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+
+  return <section id="archive" className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
+    <div className="archive-controls">
+      <h2>{preview ? 'Browse the Library' : 'My Library'}</h2>
+      <div className="archive-filters">
+        <select aria-label="Sort titles" value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="recent">{preview ? 'Featured order' : 'Recently added'}</option><option value="name">Title</option>
+          <option value="year">Release year</option>{!preview && <option value="rating">Rating</option>}
+        </select>
+        <div className="archive-view-switch" aria-label="Collection layout">
+          <button type="button" aria-label="Poster grid" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><ArchiveIcon name="grid" /></button>
+          <button type="button" aria-label="Compact list" aria-pressed={view === 'list'} onClick={() => setView('list')}><ArchiveIcon name="list" /></button>
+        </div>
+      </div>
+    </div>
+    {!preview && <div className="archive-filters archive-status-filters" aria-label="Filter titles">
+      {statuses.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
+    </div>}
+    {visible.length ? <div className={`archive-titles archive-titles--${view}`}>
+      {visible.map(({ title, backdrop, genre, status, rating }) => {
+        const poster = artwork(title.source, backdrop ?? title.poster_path, 'w500');
+        return <Link key={titleHref(title)} href={titleHref(title)} className="archive-poster">
+          <div className="cinema-cover">
+            {poster && <Image src={poster} alt="" fill sizes={view === 'list' ? '96px' : '(max-width: 580px) 44vw, (max-width: 980px) 22vw, 210px'} />}
+            {status && <span className={`archive-status archive-status--${status}`}>{labels[status] ?? status}</span>}
+          </div>
+          <div className="archive-poster-meta">
+            <strong>{title.name}</strong>
+            <small>{rating != null && <><span className="archive-rating">★ {rating}</span> · </>}{[title.media_type, title.release_date?.slice(0, 4) || genre].filter(Boolean).join(' · ')}</small>
+          </div>
+        </Link>;
+      })}
+    </div> : <div className="archive-empty">{preview ? 'No sample titles match this search.' : 'No titles match this filter.'}{!preview && <Link href="/search">Find a title</Link>}</div>}
+  </section>;
+}
