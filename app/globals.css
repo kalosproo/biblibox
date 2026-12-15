@@ -55,6 +55,11 @@ a { text-underline-offset: .24em; }
 .shelf { min-width: 0; display: grid; gap: .75rem; }
 .profile-avatar { border-radius: 50%; object-fit: cover; width: 72px; height: 72px; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem; }
+.prose-copy { max-width: 48rem; line-height: 1.65; }
+.site-footer nav { margin-bottom: .75rem; }
+.public-review { border-top: 1px solid var(--line); padding-block: .75rem; }
+.public-review p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.public-review h3 { font-weight: 650; }
 .stats-breakdown { border-top: 1px solid var(--line); padding-top: .6rem; }
 .stats-breakdown dl > div, .stats-breakdown dd { display: flex; gap: .65rem; justify-content: space-between; }
 .stats-breakdown dl > div { padding-block: .3rem; }

@@ -6,6 +6,7 @@ import { ambientTone } from '@/lib/palette';
 import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
 import { ListMembership } from '@/components/list-controls';
 import { SharePanel } from '@/components/share-panel';
+import { SearchPalette } from '@/components/search-palette';
 import { siteOrigin } from '@/lib/site';
 import { titleHref } from '@/lib/artwork';
 import { serverClient } from '@/lib/supabase/server';
@@ -46,6 +47,7 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
   return (
     <article>
+      {userId && <SearchPalette />}
       <header className="title-hero" style={{ backgroundColor: ambientTone(title.palette) }}>
         {backdrop && <Image className="title-backdrop" alt="" src={backdrop} fill preload sizes="100vw" />}
         <div className="container-width title-heading">

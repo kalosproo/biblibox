@@ -10,9 +10,10 @@ function aniListEnabled() {
   return process.env.ANILIST_ENABLED === 'true';
 }
 
-export function expiration() {
+export function expiration(leadDays = 0) {
   const cutoff = new Date();
   cutoff.setUTCMonth(cutoff.getUTCMonth() - 6);
+  cutoff.setUTCDate(cutoff.getUTCDate() + leadDays);
   return cutoff.toISOString();
 }
 

@@ -33,6 +33,7 @@ export default async function Profile({ params }: Props) {
   const { db, profile, entries, lists } = collection;
   const favorites = entries.filter((entry) => entry.is_favorite).slice(0, 4);
   const watching = entries.filter((entry) => entry.status === 'watching');
+  const reviews = entries.filter((entry) => entry.review?.trim()).slice(0, 6);
   const cover = favorites.find(({ title }) => title.backdrop_path)?.title;
   const hero = cover ? artwork(cover.source, cover.backdrop_path, 'w1280') : undefined;
   const avatar = profile.avatar_path?.startsWith(`${profile.id}/`)
@@ -56,6 +57,13 @@ export default async function Profile({ params }: Props) {
       ]} />
       {favorites.length > 0 && <PosterRail heading="Top four">{favorites.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
       {watching.length > 0 && <PosterRail heading="Now watching">{watching.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
+      {reviews.length > 0 && <section className="entry-editor"><h2>Recent reviews</h2>
+        {reviews.map((entry) => <article key={entry.id} className="public-review">
+          <h3>{entry.title.name}</h3>
+          {entry.rating !== null && <p className="credits">{entry.rating}/10</p>}
+          {entry.has_spoilers ? <details><summary>Show spoiler review</summary><p>{entry.review}</p></details> : <p>{entry.review}</p>}
+        </article>)}
+      </section>}
       {entries.length === 0 && <p>This collection has no public titles yet.</p>}
       {entries.length > 0 && <section><h2>Watch stats</h2><p className="credits">{entries.length} titles · {collectionStats(entries).hours} hours watched (estimated)</p><Link href={`${path}/stats`}>See watch stats</Link></section>}
       {lists.length > 0 && <section><h2>Shelves</h2><ul className="compact-list">{lists.map(({ name, slug, description }) => <li key={slug}><Link href={`${path}/lists/${slug}`}>{name}</Link><span>{description}</span></li>)}</ul></section>}

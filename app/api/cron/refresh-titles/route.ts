@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
   const db = adminClient();
   const cutoff = expiration();
-  const { data, error } = await db.from('titles').select('id,source,source_kind,external_id').lt('fetched_at', cutoff)
+  const { data, error } = await db.from('titles').select('id,source,source_kind,external_id').lt('fetched_at', expiration(2))
     .order('fetched_at').limit(100);
   if (error) return Response.json({ error: 'Could not load expired titles.' }, { status: 503 });
 
@@ -28,7 +28,14 @@ export async function GET(request: Request) {
         const refreshed = await getOrCacheTitle(identity, true);
         if (!refreshed) {
           const deletion = await db.from('titles').delete().eq('id', title.id).lt('fetched_at', cutoff);
-          if (deletion.error) throw deletion.error;
+          if (deletion.error?.code === '23503') {
+            // Keep user-owned progress when a provider withdraws its metadata.
+            const scrubbed = await db.from('titles').update({
+              name: 'Unavailable title', original_name: null, overview: null, poster_path: null, backdrop_path: null,
+              release_date: null, genres: [], runtime_minutes: null, episode_count: null, seasons: null, palette: null,
+            }).eq('id', title.id).lt('fetched_at', cutoff);
+            if (scrubbed.error) throw scrubbed.error;
+          } else if (deletion.error) throw deletion.error;
         }
       } catch {
         errors += 1;

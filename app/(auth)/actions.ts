@@ -11,7 +11,7 @@ export async function authenticate(form: FormData) {
   const mode = z.enum(['login', 'signup', 'google', 'recover', 'update', 'logout']).safeParse(form.get('mode'));
   if (!mode.success) redirect('/login?notice=invalid');
   const page = mode.data === 'signup' ? '/signup' : ['recover', 'update'].includes(mode.data) ? '/reset-password' : '/login';
-  const fail = (notice: string) => redirect(`${page}?notice=${notice}`);
+  const fail = (notice: string) => redirect(`${page}?notice=${notice}${mode.data === 'update' ? '&mode=update' : ''}`);
   const db = await serverClient();
   if (!db) return fail('configuration');
 

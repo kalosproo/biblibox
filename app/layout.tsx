@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { brand } from '../lib/brand';
 import { Attribution } from '@/components/attribution';
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
   description: 'Keep a collection of the movies, anime and series you watch.',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  await connection();
   return (
     <html lang="en">
       <body>
@@ -24,7 +26,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <div className="container-width"><Link className="font-semibold" href="/">{brand}</Link></div>
         </header>
         <main id="main-content">{children}</main>
-        <footer className="site-footer"><div className="container-width">{brand}<Attribution /></div></footer>
+        <footer className="site-footer"><div className="container-width">
+          <nav className="form-links" aria-label="Site information"><Link href="/">{brand}</Link><Link href="/about">About</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+          <Attribution />
+        </div></footer>
       </body>
     </html>
   );

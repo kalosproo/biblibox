@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Poster } from '@/components/poster';
 import { SharePanel } from '@/components/share-panel';
 import { getPublicProfile } from '@/lib/public-collection';
+import { siteOrigin } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ username: string; slug: string }> };
@@ -21,7 +22,14 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load(params);
-  return data ? { title: data.list.name, description: data.list.description ?? undefined } : { robots: { index: false, follow: false } };
+  if (!data) return { robots: { index: false, follow: false } };
+  const title = data.list.name;
+  const description = data.list.description ?? `A public shelf by @${data.profile.username}.`;
+  const url = new URL(`/u/${data.profile.username}/lists/${data.list.slug}`, siteOrigin());
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, images: [new URL(`/api/og/profile/${data.profile.username}`, siteOrigin())] },
+  };
 }
 
 export default async function PublicList({ params }: Props) {
