@@ -18,8 +18,10 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
   const social = mode === 'signup' || mode === 'login';
 
   return (
-    <section className="form-page">
+    <section className="form-page auth-glass">
+      <p className="auth-eyebrow">BIBLIBOX · YOUR CINEMA LIBRARY</p>
       <h1>{titles[mode]}</h1>
+      <p className="auth-intro">{mode === 'login' ? 'Your stories are waiting. Sign in to pick up where you left off.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
       {notice && messages[notice] && <p role="status">{messages[notice]}</p>}
       {social && <GoogleSignIn />}
       <form action={authenticate} className="form-stack">
