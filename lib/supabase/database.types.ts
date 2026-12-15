@@ -98,7 +98,10 @@ export type Database = {
       reports: Table<ReportsRow, 'reported_user_id' | 'reason', [{ foreignKeyName: 'reports_reporter_id_fkey'; columns: ['reporter_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] }, { foreignKeyName: 'reports_reported_user_id_fkey'; columns: ['reported_user_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] }]>;
     };
     Views: Record<never, never>;
-    Functions: { consume_rate_limit: { Args: { p_scope: string; p_key: string }; Returns: boolean } };
+    Functions: {
+      consume_rate_limit: { Args: { p_scope: string; p_key: string }; Returns: boolean };
+      advance_episode_progress: { Args: { p_entry: string; p_season?: number }; Returns: boolean };
+    };
     Enums: { media_type: MediaType; watch_status: WatchStatus };
     CompositeTypes: Record<never, never>;
   };

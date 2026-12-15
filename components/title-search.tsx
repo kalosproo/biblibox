@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Poster } from './poster';
+import { AddEntry } from './entry-forms';
 import type { TitleSummary } from '@/lib/providers/types';
 
 export function TitleSearch() {
@@ -52,7 +53,7 @@ export function TitleSearch() {
         </select></label>
       </div>
       <p id={statusId} role="status">{status}</p>
-      <div className="poster-grid">{current?.titles.map((title) => <Poster key={`${title.source_kind}:${title.external_id}`} title={title} />)}</div>
+      <div className="poster-grid">{current?.titles.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
     </>
   );
 }

@@ -2,6 +2,9 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
+import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
+import { serverClient } from '@/lib/supabase/server';
+import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
 import { titleIdentity } from '@/lib/validation/title';
 
@@ -14,6 +17,11 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   if (!identity.success) notFound();
   const title = await getOrCacheTitle(identity.data);
   if (!title) notFound();
+  const db = await serverClient();
+  const session = await db?.auth.getClaims();
+  const userId = session?.data?.claims.sub;
+  const ownEntry = db && userId ? await db.from('entries').select('*').eq('title_id', title.id).eq('user_id', userId).maybeSingle() : null;
+  const entry = ownEntry?.data;
 
   const backdrop = artwork(title.source, title.backdrop_path, 'w1280');
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
@@ -32,9 +40,12 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
         {seasons.length > 0 && <section><h2>Seasons</h2><ul>
           {seasons.map((season, index) => {
             if (!season || typeof season !== 'object' || Array.isArray(season) || typeof season.name !== 'string') return null;
-            return <li key={index}>{season.name} {typeof season.episode_count === 'number' && `· ${season.episode_count} episodes`}</li>;
+            return <li key={index}>{season.name} {typeof season.episode_count === 'number' && `· ${season.episode_count} episodes`}
+              {entry && typeof season.season_number === 'number' && season.season_number > 0 && <ProgressButton id={entry.id} season={season.season_number} />}
+            </li>;
           })}
         </ul></section>}
+        {entry ? <EditEntry entry={entry} title={title} /> : userId ? <AddEntry title={title} /> : <Link className="button" href="/login">Sign in to add this title</Link>}
       </div>
     </article>
   );

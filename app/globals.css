@@ -47,3 +47,8 @@ a { text-underline-offset: .24em; }
 .title-hero::after { position: absolute; content: ''; inset: 0; background: linear-gradient(transparent, var(--ink)); z-index: 0; }
 .title-heading { z-index: 1; padding-block: 2rem; }
 .attribution { display: flex; align-items: center; gap: .75rem; font-size: .8rem; color: var(--muted); }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
+.entry-editor { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.entry-editor .button { max-width: 100%; }
+.compact-list li { display: grid; grid-template-columns: 2fr 1fr auto; gap: .75rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.compact-list a { text-decoration: underline; }
