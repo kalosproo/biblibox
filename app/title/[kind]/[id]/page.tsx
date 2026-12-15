@@ -4,13 +4,29 @@ import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
 import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
 import { ListMembership } from '@/components/list-controls';
+import { SharePanel } from '@/components/share-panel';
+import { siteOrigin } from '@/lib/site';
+import { titleHref } from '@/lib/artwork';
 import { serverClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
 import { titleIdentity } from '@/lib/validation/title';
 
-export const metadata: Metadata = { robots: { index: false } };
 export const dynamic = 'force-dynamic';
+type TitleProps = { params: Promise<{ kind: string; id: string }> };
+
+export async function generateMetadata({ params }: TitleProps): Promise<Metadata> {
+  const { kind, id } = await params;
+  const identity = titleIdentity.safeParse({ source: kind === 'anime' ? 'anilist' : 'tmdb', source_kind: kind, external_id: id });
+  if (!identity.success) return { robots: { index: false } };
+  const title = await getOrCacheTitle(identity.data).catch(() => null);
+  if (!title) return { robots: { index: false } };
+  return {
+    title: title.name,
+    description: title.overview ?? undefined,
+    openGraph: { title: title.name, images: [new URL(`/api/og/title/${kind}-${id}`, siteOrigin())] },
+  };
+}
 
 export default async function TitlePage({ params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params;
@@ -49,6 +65,7 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
         </ul></section>}
         {entry ? <EditEntry entry={entry} title={title} /> : userId ? <AddEntry title={title} /> : <Link className="button" href="/login">Sign in to add this title</Link>}
         {entry && <details><summary>Add to shelf</summary><ListMembership entry={entry.id} choices={lists?.data ?? []} /><Link href="/lists">Manage shelves</Link></details>}
+        <SharePanel path={titleHref(title)} cards={[{ name: 'Title', path: `/api/og/title/${kind}-${id}` }]} />
       </div>
     </article>
   );

@@ -18,6 +18,7 @@ export default async function Home() {
   const pick = planned.length ? planned[randomInt(planned.length)] : null;
   return <section className="container-width page-stack">
     <h1>{profile.display_name ? `Welcome, ${profile.display_name}` : 'Home'}</h1>
+    {profile.is_public && !profile.is_hidden && <Link className="button secondary" href={`/u/${profile.username}`}>View and share your public profile</Link>}
     {!entries.length && <><p>Your collection starts with one title.</p><Link className="button" href="/search">Find a title</Link></>}
     {watching.length > 0 && <PosterRail heading="Now watching">{watching.map((entry) => <div key={entry.id} className="entry-editor">
       <Poster title={entry.title} />
