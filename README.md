@@ -21,18 +21,23 @@ Copy [`.env.example`](.env.example) to `.env.local`. Local pages use `http://loc
 | `SUPABASE_SECRET_KEY` | Server-only Supabase key beginning with `sb_secret_` |
 | `TMDB_READ_ACCESS_TOKEN` | Server-only TMDB API Read Access Token |
 | `CRON_SECRET` | Random value used by Vercel to authorize title refresh |
+| `AUTH_RATE_LIMIT_SECRET` | Server-only random value with at least 32 characters, used to hash login-limit identifiers |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase web app API key for the Biblibox Firebase project |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase web app identifiers from Project Settings |
 | `ANILIST_ENABLED` | `false` unless AniList grants written permission for this tracker |
 
 ## Set up production services
 
 1. Create a Supabase project. Use the Supabase CLI to run `supabase link --project-ref <ref>` and `supabase db push`. Copy the project URL, publishable key and secret key into the corresponding environment variables. Migrations create the avatar bucket and its policies. [Supabase migrations and deployment](https://supabase.com/docs/guides/deployment/database-migrations)
-2. Create a Google OAuth client, set the Supabase provider callback URL on the Google client, then add the Google client ID and secret to the Supabase Google provider. Set the canonical Site URL and allow the exact `/auth/callback`, `/auth/confirm` and `/reset-password?mode=update` URLs for each authorized origin. Repeat for local development if needed. [Google OAuth setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
-3. Turn on email confirmation and configure custom SMTP in Supabase before inviting the public. The built-in sender is for testing. In the Confirm signup template use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. In the Reset password template use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. Verify both flows in a browser and turn off SMTP link tracking if it changes the confirmation links. [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+2. In Firebase project `biblibox-1`, enable Google under Authentication → Sign-in method and add `biblibox.vercel.app` to Authentication → Settings → Authorized domains. Add `localhost` if you test locally. Set the Firebase web configuration in Vercel. Google identity is verified by the server, then the user receives a one-time Biblibox link from Supabase. Use Firebase as the Google provider and disable any legacy Google provider in Supabase for this app. [Firebase Google setup](https://firebase.google.com/docs/auth/web/google-signin)
+3. In Supabase, set Site URL to your canonical origin, allow the exact `/auth/confirm` and `/reset-password?mode=update` redirect URLs, enable email confirmation, and configure custom SMTP. Set both the Confirm signup and Magic Link templates to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. In Reset password use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. Use a 10-minute email OTP expiration if your delivery times allow it. Verify each flow in a browser and turn off SMTP link tracking if it changes the links. [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
 4. Obtain a TMDB API Read Access Token for non-commercial use and set `TMDB_READ_ACCESS_TOKEN`. [TMDB API FAQ](https://developer.themoviedb.org/docs/faq)
 5. Import the repository into Vercel, set the variables and deploy. Use the same canonical origin in Vercel and Supabase. The daily title refresh is declared in `vercel.json` and Vercel sends the `CRON_SECRET` bearer credential. [Vercel cron management](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs)
 6. On an Indian mobile network, test TMDB search and posters, then measure LCP and CLS on the deployed URL at 360 px. Targets are under 2.5 seconds and 0.1 respectively. Verify Add to Home Screen and offline fallback on your target mobile browsers.
 
 Keep AniList disabled unless you have written permission. [AniList API terms](https://docs.anilist.co/guide/terms-of-use)
+
+Biblibox accepts up to 30 auth attempts per network address, 8 per normalized account address, and 30 confirmation submissions per network address in each 15-minute window. A separate database counter enforces each limit across app instances. Generate `AUTH_RATE_LIMIT_SECRET` from at least 32 random bytes before deploying. Outside Vercel, network limits use a shared bucket because the app has no trusted proxy header configured. Keep Supabase’s native Auth rate limits active for requests to its API, and Firebase’s native abuse protection active for its sign-in endpoints. [Supabase Auth limits](https://supabase.com/docs/guides/auth/rate-limits) · [Firebase Authentication limits](https://firebase.google.com/docs/auth/limits)
 
 ## Verification
 

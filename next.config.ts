@@ -15,6 +15,7 @@ const config: NextConfig = {
         ],
       },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      { source: '/auth/confirm', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
     ];
   },
   images: { remotePatterns: [

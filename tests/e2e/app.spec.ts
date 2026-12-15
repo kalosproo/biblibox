@@ -61,6 +61,15 @@ test('HTTP headers, invalid inputs and a public title QR', async ({ request }) =
   expect(await qr.text()).toContain('<svg');
 });
 
+test('email links show an explicit confirmation step without consuming the token on GET', async ({ page }) => {
+  const response = await page.goto('/auth/confirm?token_hash=example_confirmation_token_1234&type=email');
+  expect(response?.headers()['referrer-policy']).toBe('no-referrer');
+  await expect(page.getByRole('heading', { name: 'Confirm your email' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Confirm and continue' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page).toHaveURL(/\/login\?notice=configuration$/);
+});
+
 test('the production service worker serves its fallback when offline', async ({ page, context, request }) => {
   const manifest = await request.get('/manifest.webmanifest');
   expect(await manifest.json()).toMatchObject({ name: 'Biblibox', display: 'standalone' });

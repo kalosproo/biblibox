@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { authenticate } from '@/app/(auth)/actions';
+import { GoogleSignIn } from './google-sign-in';
 
 const messages: Record<string, string> = {
   invalid: 'Check your details and try again.',
   failed: 'The request could not be completed. Check your details and try again.',
   configuration: 'Account services still need to be configured.',
-  limited: 'Too many attempts. Try again in a minute.',
+  limited: 'Too many attempts. Try again in 15 minutes.',
+  'confirm-email': 'Open the confirmation link in your email before signing in.',
   sent: 'If the email address can receive a link, it will arrive shortly.',
   link: 'This link is invalid or has expired. Request a new one.',
 };
@@ -19,11 +21,7 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
     <section className="form-page">
       <h1>{titles[mode]}</h1>
       {notice && messages[notice] && <p role="status">{messages[notice]}</p>}
-      {social && (
-        <form action={authenticate}>
-          <button className="button" name="mode" value="google">Continue with Google</button>
-        </form>
-      )}
+      {social && <GoogleSignIn />}
       <form action={authenticate} className="form-stack">
         <input type="hidden" name="mode" value={mode} />
         {mode !== 'update' && <label>Email<input type="email" name="email" autoComplete="email" required /></label>}
