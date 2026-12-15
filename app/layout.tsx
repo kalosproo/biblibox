@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { brand } from '../lib/brand';
+import { Attribution } from '@/components/attribution';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <div className="container-width"><Link className="font-semibold" href="/">{brand}</Link></div>
         </header>
         <main id="main-content">{children}</main>
-        <footer className="site-footer"><div className="container-width">{brand}</div></footer>
+        <footer className="site-footer"><div className="container-width">{brand}<Attribution /></div></footer>
       </body>
     </html>
   );

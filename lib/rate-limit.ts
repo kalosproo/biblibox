@@ -5,7 +5,7 @@ import type { serverClient } from './supabase/server';
 
 export async function allowed(
   db: NonNullable<Awaited<ReturnType<typeof serverClient>>>,
-  scope: 'auth' | 'write' | 'search' | 'report',
+  scope: 'auth' | 'write' | 'search' | 'report' | 'anilist',
   userId?: string,
 ) {
   const request = await headers();

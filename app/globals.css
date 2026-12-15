@@ -36,3 +36,14 @@ a { text-underline-offset: .24em; }
 .form-links a { text-decoration: underline; }
 .button { display: inline-flex; justify-content: center; align-items: center; width: fit-content; min-height: 2.75rem; padding: .55rem 1.25rem; background: var(--bone); color: var(--ink); border: 1px solid var(--bone); border-radius: .35rem; font-weight: 650; cursor: pointer; }
 .button.secondary { background: transparent; color: var(--bone); border-color: var(--line); }
+.page-stack { display: grid; gap: 1.5rem; padding-block: clamp(2rem, 6vw, 4rem); }
+.search-controls { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); max-width: 36rem; }
+.poster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: 1.25rem; }
+.poster { display: grid; gap: .35rem; align-content: start; min-width: 0; }
+.poster-art { aspect-ratio: 2/3; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: .35rem; background: var(--surface); display: grid; place-content: center; text-align: center; }
+.poster-art img, .title-hero img { object-fit: cover; }
+.poster small, .credits { color: var(--muted); font-family: var(--mono-font); }
+.title-hero { position: relative; display: grid; align-items: end; min-height: clamp(20rem, 60vw, 42rem); isolation: isolate; background: var(--surface); }
+.title-hero::after { position: absolute; content: ''; inset: 0; background: linear-gradient(transparent, var(--ink)); z-index: 0; }
+.title-heading { z-index: 1; padding-block: 2rem; }
+.attribution { display: flex; align-items: center; gap: .75rem; font-size: .8rem; color: var(--muted); }
