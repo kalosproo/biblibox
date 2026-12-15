@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { authenticate } from '@/app/(auth)/actions';
 import { deleteAccount } from '@/app/profile-actions';
 import { ProfileForm } from '@/components/profile-form';
@@ -12,6 +13,12 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <section className="form-page">
       <h1>Settings</h1>
       <ProfileForm profile={profile} context="settings" notice={(await searchParams).notice} />
+      <section className="form-stack" aria-labelledby="collection-data">
+        <h2 id="collection-data">Collection data</h2>
+        <div className="form-links"><Link className="button secondary" href="/settings/import">Import CSV</Link>
+          <a className="button secondary" href="/api/export?format=json">Export JSON</a>
+          <a className="button secondary" href="/api/export?format=csv">Export CSV</a></div>
+      </section>
       <form action={authenticate}><button className="button secondary" name="mode" value="logout">Sign out</button></form>
       <section className="form-stack" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Delete your account</h2>

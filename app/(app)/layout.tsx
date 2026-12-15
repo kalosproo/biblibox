@@ -8,7 +8,7 @@ export default async function CollectionLayout({ children }: { children: ReactNo
   await requireProfile();
   return <div className="collection-layout">
     <nav className="collection-nav" aria-label="Collection">
-      <Link href="/home">Home</Link><Link href="/search">Search</Link><Link href="/library">Library</Link><Link href="/lists">Shelves</Link><Link href="/settings">Settings</Link>
+      <Link href="/home">Home</Link><Link href="/search">Search</Link><Link href="/library">Library</Link><Link href="/lists">Shelves</Link><Link href="/stats">Stats</Link><Link href="/settings">Settings</Link>
     </nav>
     {children}
   </div>;

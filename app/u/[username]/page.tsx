@@ -9,6 +9,7 @@ import { Poster } from '@/components/poster';
 import { PosterRail } from '@/components/poster-rail';
 import { SharePanel } from '@/components/share-panel';
 import { ReportForm } from '@/components/report-form';
+import { collectionStats } from '@/lib/stats';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ username: string }> };
@@ -55,6 +56,7 @@ export default async function Profile({ params }: Props) {
       {favorites.length > 0 && <PosterRail heading="Top four">{favorites.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
       {watching.length > 0 && <PosterRail heading="Now watching">{watching.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
       {entries.length === 0 && <p>This collection has no public titles yet.</p>}
+      {entries.length > 0 && <section><h2>Watch stats</h2><p className="credits">{entries.length} titles · {collectionStats(entries).hours} hours watched (estimated)</p><Link href={`${path}/stats`}>See watch stats</Link></section>}
       {lists.length > 0 && <section><h2>Shelves</h2><ul className="compact-list">{lists.map(({ name, slug, description }) => <li key={slug}><Link href={`${path}/lists/${slug}`}>{name}</Link><span>{description}</span></li>)}</ul></section>}
       <ReportForm username={username} />
     </div>
