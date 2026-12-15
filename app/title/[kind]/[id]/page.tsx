@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
+import { ambientTone } from '@/lib/palette';
 import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
 import { ListMembership } from '@/components/list-controls';
 import { SharePanel } from '@/components/share-panel';
@@ -45,8 +46,8 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
   return (
     <article>
-      <header className="title-hero">
-        {backdrop && <Image alt="" src={backdrop} fill preload sizes="100vw" />}
+      <header className="title-hero" style={{ backgroundColor: ambientTone(title.palette) }}>
+        {backdrop && <Image className="title-backdrop" alt="" src={backdrop} fill preload sizes="100vw" />}
         <div className="container-width title-heading">
           <p className="credits">{[title.release_date?.slice(0, 4), title.media_type, title.runtime_minutes && `${title.runtime_minutes} min`].filter(Boolean).join(' · ')}</p>
           <h1>{title.name}</h1>

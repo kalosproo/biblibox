@@ -4,6 +4,7 @@ import type { TitleIdentity } from '@/lib/validation/title';
 import type { MediaType } from '@/lib/supabase/database.types';
 import { anilist } from './anilist';
 import { tmdb } from './tmdb';
+import { extractPalette } from './palette';
 
 function aniListEnabled() {
   return process.env.ANILIST_ENABLED === 'true';
@@ -35,7 +36,8 @@ export async function getOrCacheTitle(identity: TitleIdentity, force = false) {
   const provider = source === 'tmdb' ? tmdb : anilist;
   const details = await provider.getDetails(source_kind, external_id);
   if (!details) return null;
-  const { data, error } = await db.from('titles').upsert({ ...details, fetched_at: new Date().toISOString() }, {
+  const palette = await extractPalette(details);
+  const { data, error } = await db.from('titles').upsert({ ...details, palette, fetched_at: new Date().toISOString() }, {
     onConflict: 'source,source_kind,external_id',
   }).select('*').single();
   if (error) throw error;

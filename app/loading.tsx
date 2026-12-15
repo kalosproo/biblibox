@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <div className="form-page"><p role="status">Loading…</p></div>;
+  return <div className="form-page" role="status"><p className="sr-only">Loading…</p><div className="loading-line" /><div className="loading-line" /></div>;
 }

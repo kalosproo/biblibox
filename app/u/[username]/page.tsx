@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
+import { ambientTone } from '@/lib/palette';
 import { getPublicCollection, getPublicProfile } from '@/lib/public-collection';
 import { siteOrigin } from '@/lib/site';
 import { Poster } from '@/components/poster';
@@ -38,7 +39,7 @@ export default async function Profile({ params }: Props) {
     ? db.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const path = `/u/${profile.username}`;
   return <article>
-    <header className="title-hero">
+    <header className="title-hero" style={{ backgroundColor: ambientTone(cover?.palette ?? null) }}>
       {hero && <Image src={hero} alt="" fill preload sizes="100vw" />}
       <div className="container-width title-heading">
         {avatar && <Image className="profile-avatar" src={avatar} alt="" width={72} height={72} unoptimized />}
