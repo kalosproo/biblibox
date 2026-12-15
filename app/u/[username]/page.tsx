@@ -2,8 +2,6 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { artwork } from '@/lib/artwork';
-import { ambientTone } from '@/lib/palette';
 import { getPublicCollection, getPublicProfile } from '@/lib/public-collection';
 import { siteOrigin } from '@/lib/site';
 import { Poster } from '@/components/poster';
@@ -34,19 +32,18 @@ export default async function Profile({ params }: Props) {
   const favorites = entries.filter((entry) => entry.is_favorite).slice(0, 4);
   const watching = entries.filter((entry) => entry.status === 'watching');
   const reviews = entries.filter((entry) => entry.review?.trim()).slice(0, 6);
-  const cover = favorites.find(({ title }) => title.backdrop_path)?.title;
-  const hero = cover ? artwork(cover.source, cover.backdrop_path, 'w1280') : undefined;
   const avatar = profile.avatar_path?.startsWith(`${profile.id}/`)
     ? db.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl : null;
   const path = `/u/${profile.username}`;
   return <article>
-    <header className="title-hero" style={{ backgroundColor: ambientTone(cover?.palette ?? null) }}>
-      {hero && <Image src={hero} alt="" fill preload sizes="100vw" />}
+    <header className="title-hero">
       <div className="container-width title-heading">
         {avatar && <Image className="profile-avatar" src={avatar} alt="" width={72} height={72} unoptimized />}
-        <p className="credits">@{profile.username}</p>
-        <h1>{profile.display_name ?? profile.username}</h1>
-        {profile.bio && <p>{profile.bio}</p>}
+        <div>
+          <p className="credits">@{profile.username}</p>
+          <h1>{profile.display_name ?? profile.username}</h1>
+          {profile.bio && <p>{profile.bio}</p>}
+        </div>
       </div>
     </header>
     <div className="container-width page-stack">

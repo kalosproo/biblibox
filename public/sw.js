@@ -1,4 +1,4 @@
-const cacheName = 'biblibox-offline-v1';
+const cacheName = 'biblibox-offline-v2';
 const fallback = '/offline.html';
 
 self.addEventListener('install', (event) => {

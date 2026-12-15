@@ -1,6 +1,6 @@
-import { LandingHero } from '@/components/landing-hero';
-import { Poster } from '@/components/poster';
-import { PosterRail } from '@/components/poster-rail';
+import Image from 'next/image';
+import Link from 'next/link';
+import { artwork, titleHref } from '@/lib/artwork';
 import type { TitleSummary } from '@/lib/providers/types';
 
 const sample: TitleSummary[] = [
@@ -12,10 +12,33 @@ const sample: TitleSummary[] = [
 ];
 
 export default function LandingPage() {
-  return <>
-    <LandingHero />
-    <div className="container-width page-stack">
-      <PosterRail heading="A sample shelf">{sample.map((title) => <Poster key={title.external_id} title={title} />)}</PosterRail>
+  return (
+    <div className="container-width library-front">
+      <section className="library-intro">
+        <h1>A library for everything you watch.</h1>
+        <p>Catalogue your films, anime and series. Keep a watchlist, record what you’ve seen and share your favourite shelves.</p>
+        <div className="form-links">
+          <Link className="button" href="/signup">Start your collection</Link>
+          <Link className="button secondary" href="/login">Sign in</Link>
+        </div>
+      </section>
+      <section className="catalogue-preview" aria-labelledby="sample-shelf">
+        <h2 id="sample-shelf">Sample shelf</h2>
+        <ul>
+          {sample.map((title) => {
+            const cover = artwork(title.source, title.poster_path);
+            return (
+              <li key={title.external_id}>
+                <Link className="catalogue-record" href={titleHref(title)}>
+                  {cover && <Image src={cover} alt="" width={32} height={48} />}
+                  <span>{title.name}<small>{title.media_type}</small></span>
+                  <span className="credits">{title.release_date?.slice(0, 4)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
-  </>;
+  );
 }

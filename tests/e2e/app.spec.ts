@@ -4,7 +4,7 @@ for (const width of [360, 1440]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
-      ['/', 'Biblibox'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
+      ['/', 'A library for everything you watch.'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
       ['/reset-password', 'Reset your password'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
     ]) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -14,13 +14,14 @@ for (const width of [360, 1440]) {
   });
 }
 
-test('the backdrop controls work under production CSP', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('the sample catalogue and favicon appear under production CSP', async ({ page, request }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Dune: Part Two', { exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Next backdrop' }).click();
-  await expect(page.locator('.theatre-controls').getByText('Interstellar')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(0);
+  const shelf = page.getByRole('region', { name: 'Sample shelf' });
+  await expect(shelf.getByRole('link', { name: /Interstellar/ })).toHaveAttribute('href', '/title/movie/157336');
+  await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
+  const favicon = await request.get('/favicon.ico');
+  expect(favicon.ok()).toBe(true);
+  expect(favicon.headers()['content-type']).toContain('icon');
   await page.getByRole('link', { name: 'Start your collection' }).click();
   await expect(page).toHaveURL(/\/signup$/);
 });

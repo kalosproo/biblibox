@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
-import { ambientTone } from '@/lib/palette';
 import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
 import { ListMembership } from '@/components/list-controls';
 import { SharePanel } from '@/components/share-panel';
@@ -43,16 +42,18 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const entry = ownEntry?.data;
   const lists = db && userId && entry ? await db.from('lists').select('id,name').eq('user_id', userId).order('name') : null;
 
-  const backdrop = artwork(title.source, title.backdrop_path, 'w1280');
+  const cover = artwork(title.source, title.poster_path, 'w500');
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
   return (
     <article>
       {userId && <SearchPalette />}
-      <header className="title-hero" style={{ backgroundColor: ambientTone(title.palette) }}>
-        {backdrop && <Image className="title-backdrop" alt="" src={backdrop} fill preload sizes="100vw" />}
+      <header className="title-hero">
         <div className="container-width title-heading">
-          <p className="credits">{[title.release_date?.slice(0, 4), title.media_type, title.runtime_minutes && `${title.runtime_minutes} min`].filter(Boolean).join(' · ')}</p>
-          <h1>{title.name}</h1>
+          {cover && <Image className="title-backdrop" alt="" src={cover} width={192} height={288} preload />}
+          <div>
+            <p className="credits">{[title.release_date?.slice(0, 4), title.media_type, title.runtime_minutes && `${title.runtime_minutes} min`].filter(Boolean).join(' · ')}</p>
+            <h1>{title.name}</h1>
+          </div>
         </div>
       </header>
       <div className="container-width page-stack">
