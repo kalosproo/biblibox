@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --ink: #08080a;
+  --surface: #121215;
+  --bone: #ede6d9;
+  --muted: #9a948a;
+  --line: #312e2d;
+  --accent: #e2a776;
+  --heading-font: Fraunces, Georgia, serif;
+  --body-font: "DM Sans", system-ui, sans-serif;
+  --mono-font: "JetBrains Mono", monospace;
+}
+
+body { margin: 0; background: var(--ink); color: var(--bone); font-family: var(--body-font); }
+h1, h2 { font-family: var(--heading-font); }
+h1 { font-size: clamp(2.75rem, 8vw, 7rem); line-height: 1; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.75rem); }
+a { text-underline-offset: .24em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.container-width { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+.site-header, .site-footer { padding-block: 1.25rem; border-color: var(--line); }
+.site-header { border-bottom-width: 1px; }
+.site-footer { border-top-width: 1px; color: var(--muted); }
+.landing { display: grid; align-content: center; min-height: 75svh; gap: 1.5rem; padding-block: 4rem; }
+.landing p { color: var(--muted); font-size: 1.125rem; }
