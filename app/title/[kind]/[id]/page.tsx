@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { artwork } from '@/lib/artwork';
 import { AddEntry, EditEntry, ProgressButton } from '@/components/entry-forms';
+import { ListMembership } from '@/components/list-controls';
 import { serverClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
@@ -22,6 +23,7 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const userId = session?.data?.claims.sub;
   const ownEntry = db && userId ? await db.from('entries').select('*').eq('title_id', title.id).eq('user_id', userId).maybeSingle() : null;
   const entry = ownEntry?.data;
+  const lists = db && userId && entry ? await db.from('lists').select('id,name').eq('user_id', userId).order('name') : null;
 
   const backdrop = artwork(title.source, title.backdrop_path, 'w1280');
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
@@ -46,6 +48,7 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
           })}
         </ul></section>}
         {entry ? <EditEntry entry={entry} title={title} /> : userId ? <AddEntry title={title} /> : <Link className="button" href="/login">Sign in to add this title</Link>}
+        {entry && <details><summary>Add to shelf</summary><ListMembership entry={entry.id} choices={lists?.data ?? []} /><Link href="/lists">Manage shelves</Link></details>}
       </div>
     </article>
   );

@@ -101,6 +101,7 @@ export type Database = {
     Functions: {
       consume_rate_limit: { Args: { p_scope: string; p_key: string }; Returns: boolean };
       advance_episode_progress: { Args: { p_entry: string; p_season?: number }; Returns: boolean };
+      place_list_item: { Args: { p_list: string; p_entry: string; p_before?: string }; Returns: boolean };
     };
     Enums: { media_type: MediaType; watch_status: WatchStatus };
     CompositeTypes: Record<never, never>;

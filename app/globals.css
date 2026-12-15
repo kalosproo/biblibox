@@ -52,3 +52,12 @@ a { text-underline-offset: .24em; }
 .entry-editor .button { max-width: 100%; }
 .compact-list li { display: grid; grid-template-columns: 2fr 1fr auto; gap: .75rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .compact-list a { text-decoration: underline; }
+.shelf { min-width: 0; display: grid; gap: .75rem; }
+.poster-rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(8rem, 28vw, 11.25rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .25rem .25rem 1rem; }
+.poster-rail > * { scroll-snap-align: start; }
+.collection-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: .25rem clamp(.5rem, 3vw, 2rem); background: var(--surface); border-bottom: 1px solid var(--line); padding: .5rem; z-index: 5; }
+.collection-nav a { display: grid; min-height: 2.75rem; align-content: center; padding-inline: .25rem; }
+@media (max-width: 640px) {
+  .collection-layout { padding-bottom: 4.5rem; }
+  .collection-nav { position: fixed; inset: auto 0 0; border-top: 1px solid var(--line); padding-bottom: max(.5rem, env(safe-area-inset-bottom)); font-size: .85rem; }
+}
