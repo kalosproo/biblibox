@@ -40,7 +40,7 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
           <option value="">All titles</option><option value="movie">Movies</option><option value="series">Series</option><option value="anime">Anime</option>
         </select></label>
       </div>
-      <p id={statusId} role="status">{status}</p>
+      <p id={statusId} className={current?.error ? "feedback-panel" : undefined} role={current?.error ? "alert" : "status"}>{status}</p>
       <div className="poster-grid">{current?.titles.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
     </>
   );

@@ -107,3 +107,8 @@ test('guest records a completion date and finds it again by category after reloa
   await journal.getByRole('button', { name: 'Anime' }).click();
   await expect(journal.getByRole('listitem')).toContainText('FrierenAnimeCompleted2026-12-01');
 });
+
+test('a guest can find Eega by name with trailing whitespace', async ({ page }) => {
+  await page.goto('/?q=eega%20');
+  await expect(page.getByRole('region', {name: 'Sample shelf'}).getByRole('link', {name: /Eega/i})).toHaveAttribute('href', '/title/movie/148265');
+});

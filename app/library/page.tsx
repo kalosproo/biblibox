@@ -60,7 +60,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         <div className="form-links"><button className="button">Apply filters</button><Link className="button secondary" href="/library">Clear</Link></div>
       </form>}
       {!entries.length ? <><p>Your collection is empty.</p><Link className="button" href="/search">Find a title</Link></> :
-        !visible.length ? <p>No titles match these filters.</p> :
+        !visible.length ? <div className="feedback-panel" role="status"><strong>No matches in your library.</strong><p>Try another filter or search the catalogue to add a title.</p><Link className="button secondary" href={"/search?q=" + encodeURIComponent(options.q)}>Search catalogue</Link></div> :
           options.view === 'posters' ? <div className="poster-grid">{visible.map(({ id, title, type_override }) => <Poster key={id} title={{ ...title, media_type: type_override ?? title.media_type }} />)}</div> :
             <ul className="compact-list">{visible.map((entry) => <li key={entry.id}><Link href={titleHref(entry.title)}>{entry.title.name}</Link><span>{entry.status}</span><span>{entry.rating ? `${entry.rating}/10` : 'Unrated'}</span></li>)}</ul>}
       </section>

@@ -8,7 +8,7 @@ const messages: Record<string, string> = {
   configuration: 'Account services still need to be configured.',
   limited: 'Too many attempts. Try again in 15 minutes.',
   'confirm-email': 'Open the confirmation link in your email before signing in.',
-  sent: 'If the email address can receive a link, it will arrive shortly.',
+  sent: 'If the email address can receive a link, check your inbox and your spam or junk folder.',
   link: 'This link is invalid or has expired. Request a new one.',
 };
 
@@ -22,7 +22,8 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
       <p className="auth-eyebrow">BIBLIBOX · YOUR CINEMA LIBRARY</p>
       <h1>{titles[mode]}</h1>
       <p className="auth-intro">{mode === 'login' ? 'Your stories are waiting. Sign in to pick up where you left off.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
-      {notice && messages[notice] && <p role="status">{messages[notice]}</p>}
+            {mode === 'signup' && !notice && <p>After signing up, check your inbox and spam folder for your confirmation link.</p>}
+      {notice && messages[notice] && <p className="feedback-panel" role={['sent','confirm-email'].includes(notice) ? 'status' : 'alert'}>{messages[notice]}</p>}
       {social && <GoogleSignIn />}
       <form action={authenticate} className="form-stack">
         <input type="hidden" name="mode" value={mode} />
