@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { allowAuthAttempt } from '@/lib/auth-attempts';
 import { verifiedGoogleEmail } from '@/lib/firebase/verified-email';
-import { siteOrigin } from '@/lib/site';
+import { sendAccountLink } from '@/lib/firebase/account-link';
 import { serverClient } from '@/lib/supabase/server';
 import { credentials } from '@/lib/validation/profile';
 import { emailConfirmation } from '@/lib/validation/auth';
@@ -24,14 +24,13 @@ export async function authenticate(form: FormData) {
 
   if (!process.env.AUTH_RATE_LIMIT_SECRET || process.env.AUTH_RATE_LIMIT_SECRET.length < 32) return fail('configuration');
   if (!(await allowAuthAttempt(db, 'network'))) return fail('limited');
-  const origin = siteOrigin();
+
 
   if (mode.data === 'recover') {
     const email = credentials.shape.email.safeParse(form.get('email'));
     if (!email.success) return fail('invalid');
     if (!(await allowAuthAttempt(db, 'account', email.data))) return fail('limited');
-    await db.auth.resetPasswordForEmail(email.data, { redirectTo: `${origin}/reset-password?mode=update` });
-    return fail('sent');
+    return fail(await sendAccountLink({ type: 'recovery', email: email.data }));
   }
 
   if (mode.data === 'update') {
@@ -47,13 +46,7 @@ export async function authenticate(form: FormData) {
   if (!input.success) return fail('invalid');
   if (!(await allowAuthAttempt(db, 'account', input.data.email))) return fail('limited');
   if (mode.data === 'signup') {
-    const { data, error } = await db.auth.signUp({ ...input.data, options: { emailRedirectTo: `${origin}/auth/confirm` } });
-    if (error) return fail(error.status === 429 ? 'limited' : 'failed');
-    if (data.session) {
-      await db.auth.signOut({ scope: 'local' });
-      return fail('configuration');
-    }
-    return fail('sent');
+    return fail(await sendAccountLink({ type: 'signup', ...input.data }));
   }
 
   const { error } = await db.auth.signInWithPassword(input.data);
@@ -75,11 +68,7 @@ export async function startGoogleEmailSignIn(value: unknown): Promise<'sent' | '
     return 'failed';
   }
   if (!(await allowAuthAttempt(db, 'account', email))) return 'limited';
-  const { error } = await db.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: `${siteOrigin()}/auth/confirm` },
-  });
-  return error ? (error.status === 429 ? 'limited' : 'failed') : 'sent';
+  return sendAccountLink({ type: 'magiclink', email });
 }
 
 export async function confirmEmail(form: FormData) {
