@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useRef } from 'react';
+import { startTransition, useActionState, useRef, useState } from 'react';
 import { changeList } from '@/app/list-actions';
 import { Poster } from './poster';
 import type { TitleSummary } from '@/lib/providers/types';
@@ -40,6 +40,7 @@ export function ListMembership({ entry, list, choices }: { entry?: string; list?
 
 export function ListOrder({ id, items }: { id: string; items: Item[] }) {
   const [result, run, pending] = useActionState(changeList, null);
+  const [editing, setEditing] = useState(false);
   const dragged = useRef('');
   function update(operation: 'reorder' | 'remove' | 'delete', entry?: string, before?: string) {
     const data = new FormData();
@@ -51,8 +52,9 @@ export function ListOrder({ id, items }: { id: string; items: Item[] }) {
   }
   return (
     <>
-      {items.length > 0 && <ol className="poster-grid">
-        {items.map((item, index) => <li key={item.id} className="entry-editor" draggable={!pending}
+      <div className="collection-toolbar"><h2>On this shelf</h2><button className="button secondary" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done editing" : "Organize shelf"}</button></div>
+      {items.length > 0 && <ol className="collection-grid">
+        {items.map((item, index) => <li key={item.id} className="entry-editor" draggable={editing && !pending}
           onDragStart={(event) => { dragged.current = item.id; event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; }}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
@@ -61,14 +63,14 @@ export function ListOrder({ id, items }: { id: string; items: Item[] }) {
           }}
           onDragEnd={() => { dragged.current = ''; }}>
           <Poster title={item.title} />
-          <div className="form-links">
-            <button className="button secondary" disabled={pending || index === 0} onClick={() => update('reorder', item.id, items[index - 1]?.id)} aria-label={`Move ${item.title.name} earlier`}>Earlier</button>
-            <button className="button secondary" disabled={pending || index === items.length - 1} onClick={() => update('reorder', item.id, items[index + 2]?.id)} aria-label={`Move ${item.title.name} later`}>Later</button>
-            <button className="button secondary" disabled={pending} onClick={() => update('remove', item.id)} aria-label={`Remove ${item.title.name}`}>Remove</button>
-          </div>
+          {editing && <div className="collection-actions">
+            <button className="button secondary" disabled={pending || index === 0} onClick={() => update('reorder', item.id, items[index - 1]?.id)} aria-label={`Move ${item.title.name} earlier`} title="Move earlier">←</button>
+            <button className="button secondary" disabled={pending || index === items.length - 1} onClick={() => update('reorder', item.id, items[index + 2]?.id)} aria-label={`Move ${item.title.name} later`} title="Move later">→</button>
+            <button className="button secondary" disabled={pending} onClick={() => update('remove', item.id)} aria-label={`Remove ${item.title.name}`} title="Remove from shelf">×</button>
+          </div>}
         </li>)}
       </ol>}
-      <button className="button secondary" disabled={pending} onClick={() => { if (window.confirm('Delete this shelf?')) update('delete'); }}>Delete shelf</button>
+      {editing && <button className="button secondary" disabled={pending} onClick={() => { if (window.confirm('Delete this shelf?')) update('delete'); }}>Delete shelf</button>}
       {result && <p role="status">{result.message}</p>}
     </>
   );

@@ -23,11 +23,11 @@ export default async function Shelf({ params }: { params: Promise<{ id: string }
     return entry ? [{ id: entry.id, title: entry.title }] : [];
   });
   const memberIds = new Set(membership.map((item) => item.entry_id));
-  return <section className="container-width page-stack"><h1>{list.name}</h1>
+  return <section className="container-width page-stack collection-room"><header className="collection-cover"><span>{list.is_public ? "Public shelf" : "Private shelf"} · {items.length} {items.length === 1 ? "title" : "titles"}</span><h1>{list.name}</h1>
     {list.description && <p>{list.description}</p>}
-    {!items.length && <p>This shelf is empty.</p>}
+    </header>{!items.length && <p>This shelf is empty.</p>}
     <ListOrder id={list.id} items={items} />
-    <ListMembership list={list.id} choices={entries.filter(({ id }) => !memberIds.has(id)).map(({ id, title }) => ({ id, name: title.name }))} />
-    <details><summary>Edit shelf settings</summary><ListForm list={list} /></details>
+    <details className="collection-panel" open><summary>Add a title</summary><ListMembership list={list.id} choices={entries.filter(({ id }) => !memberIds.has(id)).map(({ id, title }) => ({ id, name: title.name }))} /></details>
+    <details className="collection-panel"><summary>Edit shelf settings</summary><ListForm list={list} /></details>
   </section>;
 }

@@ -51,6 +51,7 @@ test('live collection smoke with a disposable public account', async ({ page, br
   } finally {
     await guest.close();
   }
+  await page.getByRole('button', { name: 'Organize shelf' }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete shelf' }).click();
   await expect(page).toHaveURL(/\/lists$/);
