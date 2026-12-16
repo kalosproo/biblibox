@@ -8,11 +8,11 @@ import PublicLibrary from '@/app/(marketing)/page';
 import { requireProfile, serverClient } from '@/lib/supabase/server';
 
 const filters = z.object({
-  q: z.string().trim().max(100).catch(''), type: z.enum(types).or(z.literal('')).catch(''),
-  status: z.enum(statuses).or(z.literal('')).catch(''), genre: z.string().max(100).catch(''),
+  page:z.coerce.number().int().min(1).catch(1), q: z.string().trim().max(100).catch(''), type: z.enum(types).or(z.literal('')).catch(''),
+  status: z.enum(statuses).or(z.literal('')).catch(''), language: z.string().max(12).catch(''), genre: z.string().max(100).catch(''),
   year: z.string().regex(/^[0-9]{4}$/).or(z.literal('')).catch(''),
   rating: z.enum(['', '2', '4', '6', '8', '10']).catch(''),
-  sort: z.enum(['recent', 'title', 'rating', 'year']).catch('recent'),
+  sort: z.enum(['recent', 'finished', 'title', 'rating', 'year']).catch('recent'),
   view: z.enum(['posters', 'list']).catch('posters'),
   favorite: z.literal('1').optional().catch(undefined),
 });
@@ -32,15 +32,26 @@ export default async function Library({ searchParams }: { searchParams: Promise<
     (!options.q || title.name.toLowerCase().includes(options.q.toLowerCase())) &&
     (!options.type || (type_override ?? title.media_type) === options.type) &&
     (!options.status || status === options.status) &&
+    (!options.language || title.original_language === options.language) &&
     (!options.genre || title.genres.includes(options.genre)) &&
     (!options.year || title.release_date?.startsWith(options.year)) &&
     (!options.rating || (rating ?? 0) >= Number(options.rating)) &&
     (!options.favorite || is_favorite)
   );
+  if (options.sort === 'finished') visible.sort((a,b) => (b.finished_on ?? '').localeCompare(a.finished_on ?? ''));
   if (options.sort === 'title') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
   if (options.sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   if (options.sort === 'year') visible.sort((a, b) => (b.title.release_date ?? '').localeCompare(a.title.release_date ?? ''));
 
+  const pages=Math.max(1,Math.ceil(visible.length/48));
+  const currentPage=Math.min(pages,options.page);
+  const pageEntries=visible.slice((currentPage-1)*48,currentPage*48);
+  function pageHref(page:number) {
+    const params=new URLSearchParams();
+    for(const [key,value] of Object.entries(options)) if(value) params.set(key,String(value));
+    params.set('page',String(page));
+    return '/library?'+params;
+  }
   return (
     <ArchiveShell profileName={profile.display_name ?? profile.username}>
       <section className="container-width page-stack">
@@ -50,10 +61,11 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
           <label>Type<select name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type}>{type}</option>)}</select></label>
           <label>Status<select name="status" defaultValue={options.status}><option value="">All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+          <label>Original language<select name="language" defaultValue={options.language}><option value="">All languages</option>{[...new Set(entries.flatMap(e => e.title.original_language ? [e.title.original_language] : []))].sort().map(code => <option key={code}>{code}</option>)}</select></label>
           <label>Genre<select name="genre" defaultValue={options.genre}><option value="">All genres</option>{genres.map((genre) => <option key={genre}>{genre}</option>)}</select></label>
           <label>Year<select name="year" defaultValue={options.year}><option value="">All years</option>{years.map((year) => <option key={year}>{year}</option>)}</select></label>
           <label>Minimum rating<select name="rating" defaultValue={options.rating}><option value="">Any rating</option>{[2, 4, 6, 8, 10].map((rating) => <option key={rating}>{rating}</option>)}</select></label>
-          <label>Sort by<select name="sort" defaultValue={options.sort}><option value="recent">Recently updated</option><option value="title">Title</option><option value="rating">Highest rating</option><option value="year">Release year</option></select></label>
+          <label>Sort by<select name="sort" defaultValue={options.sort}><option value="recent">Recently updated</option><option value="finished">Recently watched</option><option value="title">Title</option><option value="rating">Highest rating</option><option value="year">Release year</option></select></label>
           <label>View<select name="view" defaultValue={options.view}><option value="posters">Posters</option><option value="list">Compact list</option></select></label>
           <label className="checkbox-label"><input type="checkbox" name="favorite" value="1" defaultChecked={options.favorite === '1'} /> Favorites only</label>
         </div>
@@ -61,8 +73,9 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       </form>}
       {!entries.length ? <><p>Your collection is empty.</p><Link className="button" href="/search">Find a title</Link></> :
         !visible.length ? <div className="feedback-panel" role="status"><strong>No matches in your library.</strong><p>Try another filter or search the catalogue to add a title.</p><Link className="button secondary" href={"/search?q=" + encodeURIComponent(options.q)}>Search catalogue</Link></div> :
-          options.view === 'posters' ? <div className="poster-grid">{visible.map(({ id, title, type_override }) => <Poster key={id} title={{ ...title, media_type: type_override ?? title.media_type }} />)}</div> :
-            <ul className="compact-list">{visible.map((entry) => <li key={entry.id}><Link href={titleHref(entry.title)}>{entry.title.name}</Link><span>{entry.status}</span><span>{entry.rating ? `${entry.rating}/10` : 'Unrated'}</span></li>)}</ul>}
+          options.view === 'posters' ? <div className="poster-grid">{pageEntries.map(({ id, title, type_override }) => <Poster key={id} title={{ ...title, media_type: type_override ?? title.media_type }} />)}</div> :
+            <ul className="compact-list">{pageEntries.map((entry) => <li key={entry.id}><Link href={titleHref(entry.title)}>{entry.title.name}</Link><span>{entry.status}</span><span>{entry.rating ? `${entry.rating}/10` : 'Unrated'}</span></li>)}</ul>}
+      {pages>1 && <nav className="form-links" aria-label="Library pages">{currentPage>1 && <Link href={pageHref(currentPage-1)}>Previous</Link>}<span>Page {currentPage} of {pages}</span>{currentPage<pages && <Link href={pageHref(currentPage+1)}>Next</Link>}</nav>}
       </section>
     </ArchiveShell>
   );

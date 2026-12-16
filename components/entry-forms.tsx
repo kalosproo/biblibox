@@ -5,6 +5,8 @@ import { addEntry, editEntry, type Result } from '@/app/entry-actions';
 import { statuses, types, type Entry } from '@/lib/entries';
 import type { Title, TitleSummary } from '@/lib/providers/types';
 
+const statusLabel:Record<string,string>={planned:'Plan to watch',watching:'Watching',completed:'Completed',paused:'On hold',dropped:'Dropped'};
+
 function Feedback({ result }: { result: Result | null }) {
   return result && <p role="status">{result.message}</p>;
 }
@@ -16,7 +18,7 @@ export function AddEntry({ title }: { title: TitleSummary }) {
       <input type="hidden" name="source" value={title.source} />
       <input type="hidden" name="source_kind" value={title.source_kind} />
       <input type="hidden" name="external_id" value={title.external_id} />
-      <label>Status<select name="status" defaultValue="completed">{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+      <label>Status<select name="status" defaultValue="completed">{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
       <button className="button" disabled={pending}>Add to collection</button>
       <Feedback result={result} />
     </form>
@@ -46,7 +48,7 @@ export function EditEntry({ entry, title }: { entry: Entry; title: Title }) {
       <form className="form-stack" action={action} key={entry.updated_at}>
         <input type="hidden" name="id" value={entry.id} />
         <div className="filter-grid">
-          <label>Status<select name="status" defaultValue={entry.status}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+          <label>Status<select name="status" defaultValue={entry.status}>{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
           <label>Media type<select name="type_override" defaultValue={entry.type_override ?? ''}><option value="">Default ({title.media_type})</option>{types.filter((type) => type !== title.media_type).map((type) => <option key={type}>{type}</option>)}</select></label>
           <label>Rating out of 10<input name="rating" type="number" min=".5" max="10" step=".5" defaultValue={entry.rating ?? ''} /></label>
           <label>Rewatches<input name="rewatch_count" type="number" min="0" max="10000" defaultValue={entry.rewatch_count} /></label>

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-000000000001'),
@@ -41,5 +41,10 @@ select throws_ok(
   $$insert into reports (reported_user_id, reason) values ('00000000-0000-4000-8000-000000000002', 'Moderation test')$$,
   'P0001', 'Collection rate limit exceeded', 'direct report inserts are rate limited'
 );
+insert into journal_notes(entry_id,body) values ('20000000-0000-4000-8000-000000000001','private thought');
+insert into monthly_goals(month,target) values ('2026-12-01',4);
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+select is((select count(*)::int from journal_notes),0,'notes are private across accounts');
+select is((select count(*)::int from monthly_goals),0,'goals are private across accounts');
 select * from finish();
 rollback;

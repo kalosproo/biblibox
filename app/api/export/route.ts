@@ -22,12 +22,14 @@ export async function GET(request: Request) {
     readAll((start, end) => db.from('lists').select('*').eq('user_id', userId).order('id').range(start, end)),
     readAll((start, end) => db.from('list_items').select('list_id,entry_id,position,list:lists!inner(user_id)')
       .eq('list.user_id', userId).order('list_id').order('entry_id').range(start, end)),
+    readAll((start,end)=>db.from('journal_notes').select('entry_id,body').order('entry_id').range(start,end)),
+    readAll((start,end)=>db.from('monthly_goals').select('month,target').eq('user_id',userId).order('month').range(start,end)),
   ]).catch(() => null);
   if (!result) return new Response('Unable to export collection.', { status: 503, headers: { 'Cache-Control': 'no-store' } });
-  const [entries, lists, items] = result;
+  const [entries, lists, items, notes, goals] = result;
 
   const data = format.data === 'json'
-    ? JSON.stringify({ profile, entries, lists, list_items: items.map(({ list_id, entry_id, position }) => ({ list_id, entry_id, position })) }, null, 2)
+    ? JSON.stringify({ profile, entries, lists, notes, goals, list_items: items.map(({ list_id, entry_id, position }) => ({ list_id, entry_id, position })) }, null, 2)
     : stringify(entries.map(({ title, ...entry }) => ({
       title: title?.name ?? '', year: title?.release_date?.slice(0, 4) ?? '',
       source: title?.source ?? '', source_kind: title?.source_kind ?? '', external_id: title?.external_id ?? '',

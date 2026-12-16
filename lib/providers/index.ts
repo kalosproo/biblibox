@@ -43,7 +43,7 @@ export async function getOrCacheTitle(identity: TitleIdentity, force = false) {
     : undefined;
   const details = sample ? {
     ...sample.title, genres: sample.genre ? [sample.genre] : [], backdrop_path: sample.backdrop ?? null,
-    overview: null, original_name: null, episode_count: null, seasons: null, runtime_minutes: null,
+    overview: null, original_language: null, original_name: null, episode_count: null, seasons: null, runtime_minutes: null,
   } : await provider.getDetails(source_kind, external_id);
   if (!details) return null;
   const palette = await extractPalette(details);

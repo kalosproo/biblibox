@@ -29,7 +29,7 @@ export default async function Profile({ params }: Props) {
   const collection = await getPublicCollection(username);
   if (!collection) notFound();
   const { db, profile, entries, lists } = collection;
-  const favorites = entries.filter((entry) => entry.is_favorite).slice(0, 4);
+  const favorites = entries.filter((entry) => entry.is_favorite && entry.title.source_kind==='movie').slice(0, 4);
   const watching = entries.filter((entry) => entry.status === 'watching');
   const reviews = entries.filter((entry) => entry.review?.trim()).slice(0, 6);
   const avatar = profile.avatar_path?.startsWith(`${profile.id}/`)
@@ -52,7 +52,7 @@ export default async function Profile({ params }: Props) {
         { name: 'Top four', path: `/api/og/top-four/${profile.username}` },
         { name: 'Year in review', path: `/api/og/year/${profile.username}` },
       ]} />
-      {favorites.length > 0 && <PosterRail heading="Top four">{favorites.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
+      {favorites.length > 0 && <PosterRail heading="Four favourite movies">{favorites.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
       {watching.length > 0 && <PosterRail heading="Now watching">{watching.map(({ id, title }) => <Poster key={id} title={title} />)}</PosterRail>}
       {reviews.length > 0 && <section className="entry-editor"><h2>Recent reviews</h2>
         {reviews.map((entry) => <article key={entry.id} className="public-review">

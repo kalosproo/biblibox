@@ -40,7 +40,7 @@ function map(value: z.infer<typeof media>): TitleDetails {
   return {
     source: 'anilist', source_kind: 'anime', external_id: value.id, media_type: 'anime',
     name: value.title.english || value.title.romaji || value.title.native || 'Untitled',
-    original_name: value.title.native, overview: value.description,
+    original_language: null, original_name: value.title.native, overview: value.description,
     poster_path: value.coverImage?.large ?? null, backdrop_path: value.bannerImage,
     release_date: year && month && day ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : null,
     genres: value.genres, runtime_minutes: value.duration, episode_count: value.episodes, seasons: null,

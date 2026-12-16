@@ -35,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <Poster title={entry.title} />
         {entry.title.source_kind !== 'movie' && <ProgressButton id={entry.id} />}
       </div>)}</PosterRail>}
-      {pick && <PosterRail heading="Tonight’s pick"><Poster title={pick.title} /></PosterRail>}
+      {pick && <PosterRail heading="What should I watch?"><Poster title={pick.title} /><a className="button secondary" href="/home">Pick again</a></PosterRail>}
       {profile.is_public && !profile.is_hidden && <Link className="button secondary" href={`/u/${profile.username}`}>View and share your public profile</Link>}
     </>}
   />;

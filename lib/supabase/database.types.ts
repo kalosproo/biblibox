@@ -22,6 +22,7 @@ type TitlesRow = {
   external_id: number;
   media_type: MediaType;
   name: string;
+  original_language: string | null;
   original_name: string | null;
   overview: string | null;
   poster_path: string | null;
@@ -91,6 +92,8 @@ export type Database = {
   public: {
     Tables: {
       profiles: Table<ProfilesRow, 'id', []>;
+      journal_notes: Table<{entry_id:string;body:string}, 'entry_id'|'body', []>;
+      monthly_goals: Table<{user_id:string;month:string;target:number}, 'month'|'target', []>;
       titles: Table<TitlesRow, 'source' | 'source_kind' | 'external_id' | 'media_type' | 'name', []>;
       entries: Table<EntriesRow, 'title_id', [{ foreignKeyName: 'entries_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] }, { foreignKeyName: 'entries_title_id_fkey'; columns: ['title_id']; isOneToOne: false; referencedRelation: 'titles'; referencedColumns: ['id'] }]>;
       lists: Table<ListsRow, 'name' | 'slug', [{ foreignKeyName: 'lists_user_id_fkey'; columns: ['user_id']; isOneToOne: false; referencedRelation: 'profiles'; referencedColumns: ['id'] }]>;

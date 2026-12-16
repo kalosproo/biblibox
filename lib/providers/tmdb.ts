@@ -29,7 +29,7 @@ async function call(path: string) {
   else headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(url, {
     headers,
-    cache: 'no-store',
+    next: { revalidate: 3600 },
     signal: AbortSignal.timeout(7000),
   });
   if (!response.ok) console.warn('TMDB response status', response.status);
@@ -69,6 +69,7 @@ export const tmdb: MediaProvider = {
     if (value.adult) return null;
     return {
       ...summary(value, kind),
+      original_language: value.original_language ?? null,
       original_name: value.original_title ?? value.original_name ?? null,
       overview: value.overview ?? null,
       backdrop_path: value.backdrop_path ?? null,
@@ -79,3 +80,22 @@ export const tmdb: MediaProvider = {
     };
   },
 };
+
+export async function discoverTitles(seed?: {source_kind:string;external_id:number}) {
+  const path=seed ? seed.source_kind + '/' + seed.external_id + '/recommendations' : 'trending/all/week';
+  const response=await call(path);
+  if(!response.ok) throw new Error('Discovery unavailable');
+  const {results}=z.object({results:z.array(item)}).parse(await response.json());
+  return results.flatMap(value=>{
+    const kind=value.media_type ?? seed?.source_kind;
+    return !value.adult && (kind==='movie'||kind==='tv') ? [summary(value,kind)] : [];
+  });
+}
+
+export async function trailerUrl(kind:string,id:number) {
+  const response=await call(kind+'/'+id+'/videos');
+  if(!response.ok) return null;
+  const videos=z.object({results:z.array(z.object({site:z.string(),type:z.string(),key:z.string()}))}).parse(await response.json());
+  const trailer=videos.results.find(v=>v.site==='YouTube' && v.type==='Trailer' && /^[\w-]{11}$/.test(v.key));
+  return trailer ? 'https://www.youtube.com/watch?v='+trailer.key : null;
+}

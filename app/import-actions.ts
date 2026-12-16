@@ -1,5 +1,6 @@
 'use server';
 
+import { historyRows } from '@/lib/validation/history';
 import { parse } from 'csv-parse/sync';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -12,7 +13,7 @@ import { titleIdentity } from '@/lib/validation/title';
 
 const fields = z.record(z.string(), z.string());
 const batchSize = 25;
-type ReviewRow = { title: string; year: string; matches: TitleSummary[]; entry: ReturnType<typeof normalizeImport> };
+type ReviewRow = { existing: string[]; title: string; year: string; matches: TitleSummary[]; entry: ReturnType<typeof normalizeImport> };
 type ReviewResult = { rows: ReviewRow[]; message: string };
 
 export async function reviewImport(_: ReviewResult | null, form: FormData): Promise<ReviewResult> {
@@ -23,14 +24,23 @@ export async function reviewImport(_: ReviewResult | null, form: FormData): Prom
   if (!allowedImport) return { rows: [], message: 'Too many requests. Try again in a minute.' };
   let rows: Record<string, string>[];
   try {
-    const raw: unknown = parse(await file.data.text(), { bom: true, columns: true, skip_empty_lines: true, max_record_size: 12000 });
+    const content=await file.data.text();
+    const raw: unknown = /^[\s\uFEFF]*[\[{]/.test(content) ? historyRows(JSON.parse(content)) : parse(content, { bom: true, columns: true, skip_empty_lines: true, max_record_size: 12000 });
     rows = z.array(fields).min(1).max(batchSize).parse(raw);
   } catch {
-    return { rows: [], message: `Use a valid CSV with a title column and up to ${batchSize} rows per batch.` };
+    return { rows: [], message: `Use a title CSV or compatible Trakt/Simkl history JSON with up to ${batchSize} rows per batch.` };
   }
+  const {data:existing,error:lookupError}=await db.from('entries').select('title:titles(source,source_kind,external_id)').eq('user_id',userId);
+  if(lookupError) return {rows:[],message:'Could not check the existing library. Try again.'};
+  const identities=new Set(existing.flatMap(({title:t})=>t?[t.source+':'+t.source_kind+':'+t.external_id]:[]));
   const review: ReviewRow[] = [];
   for (let offset = 0; offset < rows.length; offset += 5) {
     review.push(...await Promise.all(rows.slice(offset, offset + 5).map(async (row) => {
+      if (row['Letterboxd URI'] && row.Name) {
+        row.title = row.Name; row.year = row.Year; row.status = 'completed';
+        row.finished_on = row['Watched Date'] || ''; row.review = row.Review || ''; row.is_private = 'true';
+        if (row.Rating) row.rating = String(Number(row.Rating) * 2);
+      }
       const title = (row.title ?? '').trim().slice(0, 100);
       const year = /^[0-9]{4}$/.test(row.year ?? '') ? row.year : '';
       const identity = titleIdentity.safeParse(row);
@@ -46,7 +56,7 @@ export async function reviewImport(_: ReviewResult | null, form: FormData): Prom
       } catch {
         // The row stays visible so the user can see and skip a failed match.
       }
-      return { title: title || 'Untitled CSV row', year, matches, entry: normalizeImport(row) };
+      return { existing:matches.map(t=>t.source+':'+t.source_kind+':'+t.external_id).filter(id=>identities.has(id)), title: title || 'Untitled CSV row', year, matches, entry: normalizeImport(row) };
     })));
   }
   return { rows: review, message: 'Review the matches and choose which titles to import.' };

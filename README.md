@@ -59,3 +59,9 @@ The browser suite uses a production build at `127.0.0.1:3100`. To run the live s
 Import from Settings using a CSV with a `title` column and an optional `year` column. An exported CSV also carries provider IDs and watch fields. Review the suggested matches and select the titles to import. The importer accepts up to 25 rows per batch and skips existing entries.
 
 JSON export includes your profile, entries and shelves. CSV export covers library entries. Private data is included in your own downloads. Share cards use public data at request time. Copies saved outside Biblibox can outlast later visibility changes.
+
+## V2 deployment and data
+
+Apply migrations 20261216000100 and 20261216000200 before deploying V2. They add a nullable original language to cached titles and owner-only tables for notes and monthly goals. Existing title languages populate on metadata refresh. The existing Firebase, Supabase, TMDB and Vercel variables remain sufficient. JSON account exports include notes and goals.
+
+Watch history imports accept 25 rows per batch, including Letterboxd diary CSV, Trakt history arrays and Simkl movie/show/anime lists. Guest import reads the same browser’s local journal and offers batches for explicit title matching. Imports skip existing titles. Annual estimates use completion dates and known runtimes; individual rewatch dates are unavailable.

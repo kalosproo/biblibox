@@ -8,6 +8,9 @@ export function collectionStats(entries: FullEntry[]) {
   let minutes = 0;
   const types: Record<string, number> = {};
   const statuses: Record<string, number> = {};
+  const languages: Record<string,number> = {};
+  const watchedTypes: Record<string,number> = {};
+  const years: Record<string,number> = {};
   const genres: Record<string, number> = {};
   const ratings: Record<string, number> = {};
   const decades: Record<string, number> = {};
@@ -15,6 +18,11 @@ export function collectionStats(entries: FullEntry[]) {
   for (const entry of entries) {
     const { title } = entry;
     const type = entry.type_override ?? title.media_type;
+    if (entry.status === 'completed') {
+      watchedTypes[type] = (watchedTypes[type] ?? 0) + 1;
+      if (title.original_language) languages[title.original_language] = (languages[title.original_language] ?? 0) + 1;
+      if (entry.finished_on) { const year=entry.finished_on.slice(0,4); years[year]=(years[year] ?? 0)+1; }
+    }
     types[type] = (types[type] ?? 0) + 1;
     statuses[entry.status] = (statuses[entry.status] ?? 0) + 1;
     for (const genre of new Set(title.genres)) genres[genre] = (genres[genre] ?? 0) + 1;
@@ -40,6 +48,7 @@ export function collectionStats(entries: FullEntry[]) {
     }
   }
   return {
+    languages: ordered(languages,true), watchedTypes: ordered(watchedTypes), years:ordered(years),
     count: entries.length, hours: Math.round(minutes / 6) / 10,
     types: ordered(types), statuses: ordered(statuses), genres: ordered(genres, true).slice(0, 10),
     ratings: Object.entries(ratings).sort(([a], [b]) => Number(a) - Number(b)),

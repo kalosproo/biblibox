@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import libraryIcon from './icon.png';
+import { cookies } from 'next/headers';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { brand } from '../lib/brand';
@@ -14,20 +16,21 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },
+  openGraph:{ title:brand, description:"Every story you’ve watched. One place.", type:'website' },
   description: 'Keep a collection of the movies, anime and series you watch.',
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   await connection();
   return (
-    <html lang="en">
+    <html lang="en" data-theme={(await cookies()).get('biblibox_theme')?.value==='light'?'light':'dark'}>
       <body>
         <ServiceWorker />
         <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="container-width header-inner">
             <Link className="wordmark" href="/"><Image src={libraryIcon} alt="" width={34} height={34} />{brand}</Link>
-            <Link className="header-library" href="/library">My library</Link>
+            <ThemeSwitch /><Link className="header-library" href="/library">My library</Link>
           </div>
         </header>
         <main id="main-content">{children}</main>

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const width of [360, 1440]) {
+for (const width of [360, 768, 1440]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
@@ -111,4 +111,13 @@ test('guest records a completion date and finds it again by category after reloa
 test('a guest can find Eega by name with trailing whitespace', async ({ page }) => {
   await page.goto('/?q=eega%20');
   await expect(page.getByRole('region', {name: 'Sample shelf'}).getByRole('link', {name: /Eega/i})).toHaveAttribute('href', '/title/movie/148265');
+});
+
+test('theme selection persists across public pages and reload', async ({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Switch light or dark theme'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.goto('/signup');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });

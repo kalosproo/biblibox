@@ -2,21 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
-const categories = ['Movies', 'Anime', 'Web series'] as const;
-type Category = typeof categories[number];
-type RecordEntry = { name: string; category: Category; finished: string };
-const prefix = 'biblibox:journal:v1:';
-
-function readEntries(): RecordEntry[] {
-  const records: RecordEntry[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key?.startsWith(prefix)) continue;
-    const value = JSON.parse(localStorage.getItem(key) || 'null');
-    if (value && typeof value.name === 'string' && categories.includes(value.category) && typeof value.finished === 'string') records.push(value);
-  }
-  return records.sort((a, b) => b.finished.localeCompare(a.finished) || a.name.localeCompare(b.name));
-}
+import { readEntries, prefix, categories, type RecordEntry, type Category } from '@/lib/guest-records';
 
 export function GuestJournal({ query = '' }: { query?: string }) {
   const [entries, setEntries] = useState<RecordEntry[]>([]);

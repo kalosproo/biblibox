@@ -1,7 +1,8 @@
 'use client';
 
+import { ThemeSwitch } from './theme-switch';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { brand } from '@/lib/brand';
 
@@ -34,7 +35,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
 }) {
   const pathname = usePathname();
   const field = useRef<HTMLInputElement>(null);
-  const [light, setLight] = useState(false);
+
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -49,14 +50,14 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     ['Home', preview ? '/' : '/home', 'home'],
     ['Library', '/library', 'library'],
     ['Log a title', preview ? '/#log-title' : '/search', 'add'],
-    ['Stats', '/stats', 'stats'],
+    ['Insights', '/insights', 'stats'],
     ['Favorites', preview ? '/login' : '/library?favorite=1', 'heart'],
     ['Watchlist', preview ? '/login' : '/library?status=planned', 'clock'],
     ['Completed', preview ? '/login' : '/library?status=completed', 'check'],
-    ...(!preview ? [['Shelves', '/lists', 'library'], ['Settings', '/settings', 'settings']] as const : []),
+    ...(!preview ? [['Discover','/discover','search'], ['Shelves', '/lists', 'library'], ['Settings', '/settings', 'settings']] as const : []),
   ] as const;
 
-  return <div className="archive-shell" data-theme={light ? 'light' : 'dark'}>
+  return <div className="archive-shell">
     <aside className="archive-sidebar">
       <Link className="archive-brand" href="/"><span className="archive-mark"><ArchiveIcon name="library" /></span><span>{brand.toLowerCase()}<b aria-hidden="true">.</b></span></Link>
       <nav aria-label="Watch archive">
@@ -76,7 +77,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
           <button type="submit" aria-label="Search"><kbd>Ctrl K</kbd><span>Search</span></button>
         </form>
         <div className="cinema-account-actions">
-          <button className="cinema-theme" type="button" aria-label="Light theme" aria-pressed={light} onClick={() => setLight(!light)}><span aria-hidden>☼</span><span aria-hidden>☾</span></button>
+          <ThemeSwitch />
           {preview ? <Link className="archive-account" href="/login">Sign in</Link> : <Link className="archive-account" href="/settings"><span className="archive-avatar">{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>{profileName || 'Account'}</Link>}
         </div>
       </header>
