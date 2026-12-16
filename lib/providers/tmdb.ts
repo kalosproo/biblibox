@@ -21,13 +21,19 @@ const item = z.object({
 });
 
 async function call(path: string) {
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
+  const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim().replace(/^Bearer\s+/i, '');
   if (!token) throw new Error('TMDB is not configured.');
-  return fetch(`https://api.themoviedb.org/3/${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+  const url = new URL(`https://api.themoviedb.org/3/${path}`);
+  const headers = new Headers({ Accept: 'application/json' });
+  if (/^[a-f0-9]{32}$/i.test(token)) url.searchParams.set('api_key', token);
+  else headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(url, {
+    headers,
     cache: 'no-store',
     signal: AbortSignal.timeout(7000),
   });
+  if (!response.ok) console.warn('TMDB response status', response.status);
+  return response;
 }
 
 function summary(value: z.infer<typeof item>, kind: 'movie' | 'tv'): TitleSummary {
