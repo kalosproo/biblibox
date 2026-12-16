@@ -566,3 +566,60 @@ button:disabled {opacity:.6;cursor:wait;}
   .poster:focus-visible img { transform: scale(1.035); }
   @media(hover:hover) { .poster:hover img { transform: scale(1.035); } }
 }
+
+/* The collection uses the same tinted glass and directional light on every route. */
+html[data-theme] {
+  --journal-glass: linear-gradient(135deg, color-mix(in srgb,var(--surface) 88%,transparent), color-mix(in srgb,var(--surface) 70%,transparent));
+  --journal-edge: color-mix(in srgb,var(--line) 78%,transparent);
+  --journal-depth: inset 0 1px 0 #ffffff24, 0 12px 38px #24132114;
+}
+html[data-theme] .archive-workspace,
+html[data-theme] body:has(.auth-glass) {
+  background: radial-gradient(ellipse at 85% 2%,#a2584730,transparent 36rem),
+    radial-gradient(ellipse at 4% 45%,#a26e9c19,transparent 44rem),var(--ink);
+}
+html[data-theme] .archive-shell .archive-sidebar,
+html[data-theme] :is(.journal .journal-pane,.auth-glass,.search-palette,.journal-menu,.glass-controls) {
+  background: var(--journal-glass);
+  border: 1px solid var(--journal-edge);
+  box-shadow: var(--journal-depth);
+  backdrop-filter: blur(16px);
+}
+html[data-theme] :is(.journal-head,.catalog-cover) {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(1.4rem,4vw,3.6rem);
+  background: #281c23; color: #fff7ed;
+  border: 1px solid #956e6680; border-radius: 1.35rem; box-shadow: var(--journal-depth);
+}
+:is(.journal-head,.catalog-cover)::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 76% 45%,#934d44,transparent 35%),radial-gradient(ellipse at 45% 70%,#54324b,transparent 48%);
+}
+html[data-theme] :is(.journal-head,.catalog-cover) p { color: #efdbd3; max-width: 40ch; }
+.catalog-cover h1 {font: 520 clamp(2.8rem,6vw,5rem)/1.05 var(--heading-font);letter-spacing:-.05em;}
+.catalog-cover p { margin-top:.65rem; }
+.journal-covers a { border:1px solid #ffffff42; box-shadow:0 12px 24px #16080f66; transform:rotate(4deg); }
+.journal-covers a:nth-child(2) { transform: translateY(-5px) rotate(-4deg); }
+.glass-controls { max-width:none; padding:clamp(1rem,3vw,2rem);border-radius:1rem; }
+.catalog-room .poster-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));}
+.catalog-room .entry-editor {padding:.7rem;border:1px solid var(--journal-edge);border-radius:1rem;background:var(--journal-glass);}
+html[data-theme] .auth-glass {overflow:hidden;padding-top:clamp(7rem,15vw,10rem);}
+.auth-glass::before {display:block;inset:0 0 auto;height:clamp(6rem,14vw,9rem);border-radius:0;background:linear-gradient(to top,var(--surface),transparent 65%),url('/archive-cinema.webp') center 45% / cover;}
+html[data-theme] .archive-nav-link[aria-current=page] {box-shadow:inset 3px 0 var(--brand-red);}
+@media(max-width:650px) {
+  .catalog-room .poster-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .catalog-room .search-controls {grid-template-columns:1fr;}
+  .journal-head {align-items:center;}
+  html[data-theme] .journal-head {padding:1.25rem;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(.journal-head,.catalog-cover)::before {animation:collection-light 12s ease-in-out infinite alternate;}
+  .journal-head,.catalog-cover,.glass-controls,.journal .journal-pane,.catalog-room .entry-editor {animation:collection-arrive .42s ease-out backwards;}
+  .journal .journal-pane:nth-child(2),.catalog-room .entry-editor:nth-child(3n+2) {animation-delay:65ms;}
+  .catalog-room .entry-editor:nth-child(3n) {animation-delay:130ms;}
+  .archive-nav-link,.archive-account,.journal-covers a {transition:transform .22s ease,background-color .22s ease,box-shadow .22s ease;}
+  @media(hover:hover) {
+    .journal-covers a:hover,.journal-covers a:focus-visible {transform:translateY(-5px) rotate(0);}
+    .archive-nav-link:hover {transform:translateX(2px);}
+  }
+}

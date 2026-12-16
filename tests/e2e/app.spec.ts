@@ -4,7 +4,7 @@ for (const width of [320, 360, 375, 390, 430, 768, 1024, 1440, 1680]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
-      ['/', 'Your watch journal'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
+      ['/', 'Your watch journal'], ['/library', 'Your watch journal'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
       ['/reset-password', 'Reset your password'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
     ]) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });

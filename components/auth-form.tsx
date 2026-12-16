@@ -22,7 +22,7 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
     <section className="form-page auth-glass">
 
       <h1>{titles[mode]}</h1>
-      <p className="auth-intro">{mode === 'login' ? 'Your stories are waiting. Sign in to pick up where you left off.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
+      <p className="auth-intro">{mode === 'login' ? 'Sign in to open your journal, update your watchlist and revisit your shelves.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
             {mode === 'signup' && !notice && <p>After signing up, check your inbox and spam folder for your confirmation link.</p>}
       {notice && messages[notice] && <p className="feedback-panel" role={['sent','confirm-email'].includes(notice) ? 'status' : 'alert'}>{messages[notice]}</p>}
       {social && <GoogleSignIn />}

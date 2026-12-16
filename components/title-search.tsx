@@ -35,7 +35,7 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
     (current ? (current.titles.length ? `${current.titles.length} results` : 'No matching titles.') : 'Searching…');
   return (
     <>
-      <div className="search-controls form-stack">
+      <div className="search-controls form-stack glass-controls">
         <label>Title<input type="search" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} aria-describedby={statusId} /></label>
         <label>Media type<select value={type} onChange={(event) => setType(event.target.value)}>
           <option value="">All titles</option><option value="movie">Movies</option><option value="series">Series</option><option value="anime">Anime</option>

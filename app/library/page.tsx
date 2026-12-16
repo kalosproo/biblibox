@@ -54,9 +54,9 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   }
   return (
     <ArchiveShell profileName={profile.display_name ?? profile.username}>
-      <section className="container-width page-stack">
-      <h1>{options.favorite ? 'Favorites' : 'Library'}</h1>
-      {entries.length > 0 && <form className="form-stack">
+      <section className="container-width page-stack catalog-room">
+      <header className="catalog-cover"><h1>{options.favorite ? 'Favorites' : 'Library'}</h1><p>{visible.length} {visible.length === 1 ? 'title' : 'titles'} in this view</p></header>
+      {entries.length > 0 && <form className="form-stack glass-controls">
         <div className="filter-grid">
           <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
           <label>Type<select name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type}>{type}</option>)}</select></label>
