@@ -1,8 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 export function RecapImage({year,lines}:{year:string;lines:string[]}) {
   const [message,setMessage]=useState('');
-  async function download(share:boolean) {
+  const [file,setFile]=useState<File|null>(null);
+  useEffect(()=>{
+    let active=true;
+    async function prepare() {
     try {
       const canvas=document.createElement('canvas');
       canvas.width=1080; canvas.height=1350;
@@ -15,11 +18,25 @@ export function RecapImage({year,lines}:{year:string;lines:string[]}) {
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve));
       if(!blob) throw Error();
       const file=new File([blob],'biblibox-'+year+'.png',{type:'image/png'});
-      if(share && navigator.canShare?.({files:[file]})) {await navigator.share({files:[file]});return;}
-      const url=URL.createObjectURL(blob);
+      if(active) setFile(file);
+    } catch { if(active) setMessage('Could not prepare the recap image. Reload to try again.'); }
+    }
+    void prepare();
+    return ()=>{active=false;};
+  },[year,lines]);
+  async function download(share:boolean) {
+    if(!file) return;
+    setMessage('');
+    try {
+      if(share && navigator.share && navigator.canShare?.({files:[file]})) {
+        await navigator.share({files:[file]});
+        setMessage('Recap shared.');
+        return;
+      }
+      const url=URL.createObjectURL(file);
       const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
-      setMessage('Recap image downloaded.');
+      setMessage(share ? 'Sharing is unavailable in this browser. Your recap was downloaded.' : 'Recap image downloaded.');
     } catch(error) {if(!(error instanceof DOMException && error.name==='AbortError')) setMessage('Could not export the recap image.');}
   }
-  return <div className="form-links"><button className="button" onClick={()=>download(false)}>Download recap</button><button className="button secondary" onClick={()=>download(true)}>Share recap</button><p role="status">{message}</p></div>;
+  return <div className="form-links"><button className="button" disabled={!file} onClick={()=>download(false)}>Download recap</button><button className="button secondary" disabled={!file} onClick={()=>download(true)}>Share recap</button><p role="status">{message}</p></div>;
 }
