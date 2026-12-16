@@ -48,7 +48,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
   const sidebar = [
     ['Home', preview ? '/' : '/home', 'home'],
     ['Library', '/library', 'library'],
-    ['Add Title', preview ? '/login' : '/search', 'add'],
+    ['Log a title', preview ? '/#log-title' : '/search', 'add'],
     ['Stats', '/stats', 'stats'],
     ['Favorites', preview ? '/login' : '/library?favorite=1', 'heart'],
     ['Watchlist', preview ? '/login' : '/library?status=planned', 'clock'],
@@ -58,7 +58,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
 
   return <div className="archive-shell" data-theme={light ? 'light' : 'dark'}>
     <aside className="archive-sidebar">
-      <Link className="archive-brand" href="/"><span className="archive-mark"><ArchiveIcon name="clapper" /></span><span>{brand.toLowerCase()}<b aria-hidden="true">.</b></span></Link>
+      <Link className="archive-brand" href="/"><span className="archive-mark"><ArchiveIcon name="library" /></span><span>{brand.toLowerCase()}<b aria-hidden="true">.</b></span></Link>
       <nav aria-label="Watch archive">
         {sidebar.map(([name, href, icon], index) => <Link key={name} href={href}
           className={`archive-nav-link${index === 4 ? ' nav-separator' : ''}`}
@@ -69,7 +69,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     </aside>
     <div className="archive-workspace">
       <header className="archive-toolbar">
-        <form action={preview ? '/#archive' : '/search'} role="search" className="archive-search">
+        <form action={preview ? '/' : '/library'} role="search" className="archive-search">
           <ArchiveIcon name="search" />
           <input ref={field} type="search" name="q" maxLength={100} placeholder="Search movies, anime, series…" aria-label="Search movies, anime and series" defaultValue={query} />
           {preview && type && <input type="hidden" name="type" value={type} />}

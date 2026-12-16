@@ -9,6 +9,7 @@ import { ArchiveIcon } from './archive-shell';
 
 export type ArchiveItem = {
   title: TitleSummary;
+  finishedOn?: string | null;
   genre?: string;
   status?: string;
   rating?: number | null;
@@ -27,7 +28,7 @@ const labels: Record<string, string> = { planned: 'Watchlist', watching: 'Watchi
 export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveItem[]; preview: boolean; initialType: string }) {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('recent');
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'grid' | 'list'>('list');
   const visible = items.filter(item => (!initialType || item.title.media_type === initialType) && (filter === 'all' || (filter === 'favorite' ? item.favorite : item.status === filter)));
   if (sort === 'name') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
   if (sort === 'year') visible.sort((a, b) => (b.title.release_date || '').localeCompare(a.title.release_date || ''));
@@ -35,10 +36,10 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
 
   return <section id="archive" className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
     <div className="archive-controls">
-      <h2>{preview ? 'Browse the Library' : 'My Library'}</h2>
+      <h2>{preview ? 'Sample catalogue' : 'My Library'}</h2>
       <div className="archive-filters">
         <select aria-label="Sort titles" value={sort} onChange={event => setSort(event.target.value)}>
-          <option value="recent">{preview ? 'Featured order' : 'Recently added'}</option><option value="name">Title</option>
+          <option value="recent">{preview ? 'Catalogue order' : 'Recently added'}</option><option value="name">Title</option>
           <option value="year">Release year</option>{!preview && <option value="rating">Rating</option>}
         </select>
         <div className="archive-view-switch" aria-label="Collection layout">
@@ -51,15 +52,15 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
       {statuses.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
     </div>}
     {visible.length ? <div className={`archive-titles archive-titles--${view}`}>
-      {visible.map(({ title, backdrop, genre, status, rating }) => {
-        const poster = artwork(title.source, backdrop ?? title.poster_path, 'w500');
+      {visible.map(({ title, backdrop, genre, status, rating, finishedOn }) => {
+        const poster = artwork(title.source, title.poster_path ?? backdrop ?? null, 'w500');
         return <Link key={titleHref(title)} href={titleHref(title)} className="archive-poster">
           <div className="cinema-cover">
             {poster && <Image src={poster} alt="" fill sizes={view === 'list' ? '96px' : '(max-width: 580px) 44vw, (max-width: 980px) 22vw, 210px'} />}
             {status && <span className={`archive-status archive-status--${status}`}>{labels[status] ?? status}</span>}
           </div>
           <div className="archive-poster-meta">
-            <strong>{title.name}</strong>
+            <strong>{title.name}</strong>{status && view === 'list' && <small>{labels[status] ?? status}</small>}{finishedOn && <small>Finished <time dateTime={finishedOn}>{finishedOn}</time></small>}
             <small>{rating != null && <><span className="archive-rating">★ {rating}</span> · </>}{[title.media_type, title.release_date?.slice(0, 4) || genre].filter(Boolean).join(' · ')}</small>
           </div>
         </Link>;

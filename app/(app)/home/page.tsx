@@ -14,7 +14,7 @@ function archiveItem(entry: FullEntry): ArchiveItem {
   return {
     title: { ...entry.title, media_type: entry.type_override ?? entry.title.media_type },
     genre: entry.title.genres[0], status: entry.status, rating: entry.rating, favorite: entry.is_favorite,
-    backdrop: entry.title.backdrop_path, episodesWatched: entry.episodes_watched, episodeCount: entry.title.episode_count,
+    finishedOn: entry.finished_on, backdrop: entry.title.backdrop_path, episodesWatched: entry.episodes_watched, episodeCount: entry.title.episode_count,
   };
 }
 
@@ -28,10 +28,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const { type } = await searchParams;
   const activeType = typeof type === 'string' && ['movie', 'anime', 'series'].includes(type) ? type : '';
 
-  return <ArchiveDashboard items={recent.map(archiveItem)} featured={watching.slice(0, 3).map(archiveItem)}
-    profileName={profile.display_name ?? profile.username} type={activeType}
+  return <ArchiveDashboard items={recent.map(archiveItem)}
+    type={activeType}
     extra={<>
-      {watching.length > 0 && <PosterRail heading="Continue watching">{watching.map(entry => <div key={entry.id} className="entry-editor">
+      {watching.length > 0 && <PosterRail heading="Episode log">{watching.map(entry => <div key={entry.id} className="entry-editor">
         <Poster title={entry.title} />
         {entry.title.source_kind !== 'movie' && <ProgressButton id={entry.id} />}
       </div>)}</PosterRail>}

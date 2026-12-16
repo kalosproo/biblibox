@@ -4,7 +4,7 @@ for (const width of [360, 1440]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
-      ['/', 'Your Cinema Library'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
+      ['/', 'Your watch journal'], ['/login', 'Welcome back'], ['/signup', 'Start your collection'],
       ['/reset-password', 'Reset your password'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
     ]) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -90,4 +90,20 @@ test('the production service worker serves its fallback when offline', async ({ 
   await context.setOffline(true);
   await page.goto('/offline-probe', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'You’re offline.' })).toBeVisible();
+});
+
+
+test('guest records a completion date and finds it again by category after reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Title', { exact: true }).fill('Frieren');
+  await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('Anime');
+  await page.getByLabel('Finished on').fill('2026-12-01');
+  await page.getByRole('button', { name: 'Save as completed' }).click();
+  await expect(page.getByRole('status')).toContainText('Frieren saved');
+  await page.reload();
+  const journal = page.getByRole('region', { name: 'Personal watch history' });
+  await journal.getByRole('button', { name: 'Movies' }).click();
+  await expect(journal.getByText('Frieren', { exact: true })).toHaveCount(0);
+  await journal.getByRole('button', { name: 'Anime' }).click();
+  await expect(journal.getByRole('listitem')).toContainText('FrierenAnimeCompleted2026-12-01');
 });

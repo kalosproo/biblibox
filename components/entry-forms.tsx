@@ -16,7 +16,7 @@ export function AddEntry({ title }: { title: TitleSummary }) {
       <input type="hidden" name="source" value={title.source} />
       <input type="hidden" name="source_kind" value={title.source_kind} />
       <input type="hidden" name="external_id" value={title.external_id} />
-      <label>Status<select name="status">{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+      <label>Status<select name="status" defaultValue="completed">{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
       <button className="button" disabled={pending}>Add to collection</button>
       <Feedback result={result} />
     </form>
