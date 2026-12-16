@@ -9,6 +9,7 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState('');
   const [result, setResult] = useState<{ key: string; titles: TitleSummary[]; error?: string } | null>(null);
+  const [attempt,retry]=useState(0);
   const statusId = useId();
   const term = query.trim();
   const key = `${type}:${term}`;
@@ -27,7 +28,7 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
       }
     }, 300);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [term, type, key]);
+  }, [term, type, key, attempt]);
 
   const current = result?.key === key ? result : null;
   const status = term.length < 2 ? 'Enter at least two characters.' : current?.error ??
@@ -41,7 +42,8 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
         </select></label>
       </div>
       <p id={statusId} className={current?.error ? "feedback-panel" : undefined} role={current?.error ? "alert" : "status"}>{status}</p>
-      <div className="poster-grid">{current?.titles.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
+      {current?.error && <button type="button" className="button secondary" onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry search</button>}
+      <div className="poster-grid" aria-busy={term.length>=2 && !current}>{(term.length>=2 ? (current ?? result)?.titles : [])?.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
     </>
   );
 }

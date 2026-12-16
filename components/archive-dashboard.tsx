@@ -1,3 +1,5 @@
+import Image from 'next/image';
+import { artwork,titleHref } from '@/lib/artwork';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArchiveGrid, type ArchiveItem } from './archive-grid';
@@ -9,9 +11,14 @@ export function ArchiveDashboard({ items, preview = false, type = '', query, ext
   const base = preview ? '/' : '/home';
   return <div className="cinema-dashboard journal">
     <header className="journal-head">
-      <h1>Your watch journal</h1>
+      <div className="journal-intro"><h1>Your watch journal</h1>
       <p>Keep a dated record of the movies, anime and web series you finish.</p>
       {!preview && <Link className="button" href="/search">Log a title</Link>}
+      </div>
+      <div className="journal-covers">{items.filter(item=>item.title.poster_path).slice(0,3).map(({title})=>{
+        const src=artwork(title.source,title.poster_path,'w342');
+        return src && <Link key={titleHref(title)} href={titleHref(title)} aria-label={'View '+title.name}><Image src={src} width={92} height={138} sizes="(max-width:650px) 52px, 92px" alt=""/></Link>;
+      })}</div>
     </header>
     {preview && <GuestJournal query={query} />}
     <section className="journal-pane" aria-label="Title index">

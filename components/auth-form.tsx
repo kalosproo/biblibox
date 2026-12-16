@@ -1,3 +1,4 @@
+import { SubmitButton } from './submit-button';
 import Link from 'next/link';
 import { authenticate } from '@/app/(auth)/actions';
 import { GoogleSignIn } from './google-sign-in';
@@ -19,7 +20,7 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
 
   return (
     <section className="form-page auth-glass">
-      <p className="auth-eyebrow">BIBLIBOX · YOUR CINEMA LIBRARY</p>
+
       <h1>{titles[mode]}</h1>
       <p className="auth-intro">{mode === 'login' ? 'Your stories are waiting. Sign in to pick up where you left off.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
             {mode === 'signup' && !notice && <p>After signing up, check your inbox and spam folder for your confirmation link.</p>}
@@ -29,7 +30,7 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
         <input type="hidden" name="mode" value={mode} />
         {mode !== 'update' && <label>Email<input type="email" name="email" autoComplete="email" required /></label>}
         {mode !== 'recover' && <label>Password<input type="password" name="password" minLength={8} maxLength={128} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /></label>}
-        <button className="button" type="submit">{buttons[mode]}</button>
+        <SubmitButton label={buttons[mode]} pendingLabel={{login:"Signing in…",signup:"Creating account…",recover:"Requesting link…",update:"Saving password…"}[mode]}/>
       </form>
       <nav className="form-links" aria-label="Account options">
         {mode !== 'login' && <Link href="/login">Sign in</Link>}

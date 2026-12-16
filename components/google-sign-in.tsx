@@ -47,7 +47,7 @@ export function GoogleSignIn() {
   }
 
   return <div className="form-stack">
-    <button className="button secondary" type="button" onClick={signIn} disabled={pending}>Continue with Google</button>
+    <button className="button secondary" type="button" onClick={signIn} disabled={pending} aria-busy={pending}>{pending ? "Connecting to Google…" : "Continue with Google"}</button>
     {message && <p role="status">{message}</p>}
   </div>;
 }

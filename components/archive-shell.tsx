@@ -33,6 +33,7 @@ export function ArchiveIcon({ name }: { name: keyof typeof icons }) {
 export function ArchiveShell({ children, preview = false, type = '', query = '', profileName }: {
   children: ReactNode; preview?: boolean; type?: string; query?: string; profileName?: string | null;
 }) {
+  const more = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const field = useRef<HTMLInputElement>(null);
 
@@ -68,6 +69,14 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         </Link>)}
       </nav>
     </aside>
+    <nav className="journal-dock" aria-label="Primary navigation">
+      {sidebar.slice(0,4).map(([name,href,icon])=><Link key={name} href={href} aria-current={pathname===href?'page':undefined}><ArchiveIcon name={icon}/><span>{name}</span></Link>)}
+      <button type="button" aria-haspopup="dialog" onClick={()=>more.current?.showModal()}><ArchiveIcon name="list"/><span>More</span></button>
+    </nav>
+    <dialog ref={more} className="journal-menu" aria-label="More destinations">
+      <div className="form-links"><h2>More</h2><button type="button" className="button secondary" onClick={()=>more.current?.close()}>Close</button></div>
+      {sidebar.slice(4).map(([name,href,icon])=><Link key={name} href={href} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
+    </dialog>
     <div className="archive-workspace">
       <header className="archive-toolbar">
         <form action={preview ? '/' : '/library'} role="search" className="archive-search">

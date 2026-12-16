@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const width of [360, 768, 1440]) {
+for (const width of [320, 360, 375, 390, 430, 768, 1024, 1440, 1680]) {
   test(`public pages fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [path, heading] of [
@@ -120,4 +120,14 @@ test('theme selection persists across public pages and reload', async ({page})=>
   await page.goto('/signup');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+});
+
+test('mobile navigation opens, closes with Escape and preserves keyboard focus',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.goto('/');
+  const more=page.getByRole('button',{name:'More',exact:true});
+  await more.click();
+  await expect(page.getByRole('dialog',{name:'More destinations'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
 });

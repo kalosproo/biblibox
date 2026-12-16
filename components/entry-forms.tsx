@@ -8,7 +8,7 @@ import type { Title, TitleSummary } from '@/lib/providers/types';
 const statusLabel:Record<string,string>={planned:'Plan to watch',watching:'Watching',completed:'Completed',paused:'On hold',dropped:'Dropped'};
 
 function Feedback({ result }: { result: Result | null }) {
-  return result && <p role="status">{result.message}</p>;
+  return result && <p className="feedback-panel" role={result.ok?"status":"alert"}>{result.message}</p>;
 }
 
 export function AddEntry({ title }: { title: TitleSummary }) {
@@ -19,7 +19,7 @@ export function AddEntry({ title }: { title: TitleSummary }) {
       <input type="hidden" name="source_kind" value={title.source_kind} />
       <input type="hidden" name="external_id" value={title.external_id} />
       <label>Status<select name="status" defaultValue="completed">{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
-      <button className="button" disabled={pending}>Add to collection</button>
+      <button className="button" disabled={pending}>{pending?"Adding…":"Add to collection"}</button>
       <Feedback result={result} />
     </form>
   );

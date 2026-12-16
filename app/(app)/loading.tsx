@@ -1,3 +1,7 @@
 export default function Loading() {
-  return <div className="form-page" role="status"><p className="sr-only">Loading…</p><div className="loading-line" /><div className="loading-line" /></div>;
+  return <section className="container-width page-stack route-loading" role="status">
+    <span className="sr-only">Loading your library…</span>
+    <div className="loading-line"/>
+    <div className="loading-posters" aria-hidden="true">{[1,2,3,4].map(n=><div key={n}/>)}</div>
+  </section>;
 }
