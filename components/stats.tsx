@@ -1,10 +1,11 @@
+import { GlassPanel } from './glass-panel';
 import type { collectionStats } from '@/lib/stats';
 
 function Breakdown({ title, values }: { title: string; values: [string, number][] }) {
   const max = Math.max(1, ...values.map(([, count]) => count));
-  return <section className="stats-breakdown"><h2>{title}</h2>
+  return <GlassPanel className="stats-breakdown"><h2>{title}</h2>
     {values.length ? <dl>{values.map(([name, count]) => <div key={name}><dt>{name}</dt><dd><meter min={0} max={max} value={count} aria-label={name} /><span>{count}</span></dd></div>)}</dl> : <p>No data yet.</p>}
-  </section>;
+  </GlassPanel>;
 }
 
 export function Stats({ data }: { data: ReturnType<typeof collectionStats> }) {

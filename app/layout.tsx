@@ -1,3 +1,4 @@
+import { AmbientMotion } from '@/components/ambient-motion';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-theme={(await cookies()).get('biblibox_theme')?.value==='light'?'light':'dark'}>
       <body>
-        <ServiceWorker />
+        <ServiceWorker /><AmbientMotion />
         <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="container-width header-inner">

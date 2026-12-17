@@ -61,13 +61,13 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
           <label>Type<select name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type}>{type}</option>)}</select></label>
           <label>Status<select name="status" defaultValue={options.status}><option value="">All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label>
-          <label>Original language<select name="language" defaultValue={options.language}><option value="">All languages</option>{[...new Set(entries.flatMap(e => e.title.original_language ? [e.title.original_language] : []))].sort().map(code => <option key={code}>{code}</option>)}</select></label>
+          <details className="advanced-filters"><summary>More filters</summary><div><label>Original language<select name="language" defaultValue={options.language}><option value="">All languages</option>{[...new Set(entries.flatMap(e => e.title.original_language ? [e.title.original_language] : []))].sort().map(code => <option key={code}>{code}</option>)}</select></label>
           <label>Genre<select name="genre" defaultValue={options.genre}><option value="">All genres</option>{genres.map((genre) => <option key={genre}>{genre}</option>)}</select></label>
           <label>Year<select name="year" defaultValue={options.year}><option value="">All years</option>{years.map((year) => <option key={year}>{year}</option>)}</select></label>
           <label>Minimum rating<select name="rating" defaultValue={options.rating}><option value="">Any rating</option>{[2, 4, 6, 8, 10].map((rating) => <option key={rating}>{rating}</option>)}</select></label>
           <label>Sort by<select name="sort" defaultValue={options.sort}><option value="recent">Recently updated</option><option value="finished">Recently watched</option><option value="title">Title</option><option value="rating">Highest rating</option><option value="year">Release year</option></select></label>
           <label>View<select name="view" defaultValue={options.view}><option value="posters">Posters</option><option value="list">Compact list</option></select></label>
-          <label className="checkbox-label"><input type="checkbox" name="favorite" value="1" defaultChecked={options.favorite === '1'} /> Favorites only</label>
+          <label className="checkbox-label"><input type="checkbox" name="favorite" value="1" defaultChecked={options.favorite === '1'} /> Favorites only</label></div></details>
         </div>
         <div className="form-links"><button className="button">Apply filters</button><Link className="button secondary" href="/library">Clear</Link></div>
       </form>}

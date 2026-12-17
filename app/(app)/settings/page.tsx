@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: 'Settings', robots: { index: false, f
 export default async function Settings({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { profile } = await requireProfile();
   return (
-    <section className="form-page">
+    <section className="settings-room">
       <h1>Settings</h1>
-      <ProfileForm profile={profile} context="settings" notice={(await searchParams).notice} />
+      <nav aria-label="Settings sections"><a href="#profile-settings">Profile</a><a href="#collection-data">Collection data</a><a href="#delete-heading">Danger zone</a></nav><section id="profile-settings"><h2>Profile</h2><ProfileForm profile={profile} context="settings" notice={(await searchParams).notice} /></section>
       <section className="form-stack" aria-labelledby="collection-data">
         <h2 id="collection-data">Collection data</h2>
         <div className="form-links"><Link className="button secondary" href="/settings/import">Import CSV</Link>
