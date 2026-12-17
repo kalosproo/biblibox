@@ -22,5 +22,5 @@ Use Motion for interactive transitions, native view transitions where supported,
 ## Verification and commits
 Commit tokens, shell, pages, motion and polish separately after lint, typecheck, unit tests and production build. Check 360/390/768/1024/1440/1920 widths. Capture every available route at 390 and 1440 in both themes, inspect images, run accessibility and reduced-motion checks. Record authenticated-route coverage separately when session access is available.
 
-## Scope constraint to resolve
-The requested trending suggestions require an additional source of data on Search. The hard rule forbids data-fetching changes. Reusing existing cached palette fields is allowed, but extending palette fetching also requires resolving that constraint. Confirm whether narrowly scoped read-only presentation data is permitted before implementing those parts.
+## Authorized data access
+The user approved read-only trending fetching on Search. Reuse discoverTitles. Other actions and authentication flows retain their existing behavior.
