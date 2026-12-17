@@ -1,4 +1,8 @@
 'use client';
+import { GlassCheckbox } from '@/components/glass-controls';
+
+import { GlassSelect } from '@/components/glass-controls';
+
 
 import { startTransition, useActionState, useRef, useState } from 'react';
 import { changeList } from '@/app/list-actions';
@@ -17,7 +21,7 @@ export function ListForm({ list }: { list?: ListFields }) {
       <label>Name<input name="name" maxLength={80} required defaultValue={list?.name} /></label>
       <label>Shelf address<input name="slug" pattern="[a-z0-9\-]{1,80}" maxLength={80} required defaultValue={list?.slug} autoCapitalize="none" /></label>
       <label>Description<textarea name="description" maxLength={500} defaultValue={list?.description ?? ''} /></label>
-      <label className="checkbox-label"><input name="is_public" type="checkbox" defaultChecked={list?.is_public ?? true} /> Public shelf</label>
+      <GlassCheckbox name="is_public" defaultChecked={list?.is_public ?? true} label="Public shelf" toggle />
       <button className="button" name="operation" value={list ? 'rename' : 'create'} disabled={pending}>{list ? 'Save shelf' : 'Create shelf'}</button>
       {result && <p role="status">{result.message}</p>}
     </form>
@@ -31,7 +35,7 @@ export function ListMembership({ entry, list, choices }: { entry?: string; list?
     <form action={action} className="form-stack">
       {entry && <input type="hidden" name="entry" value={entry} />}
       {list && <input type="hidden" name="list" value={list} />}
-      <label>{entry ? 'Choose a shelf' : 'Choose a title'}<select name={entry ? 'list' : 'entry'}>{choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</select></label>
+      <label>{entry ? 'Choose a shelf' : 'Choose a title'}<GlassSelect label="{entry ? 'Choose a shelf' : 'Choose a title'}" name={entry ? 'list' : 'entry'}>{choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</GlassSelect></label>
       <button className="button" name="operation" value="add" disabled={pending}>Add to shelf</button>
       {result && <p role="status">{result.message}</p>}
     </form>

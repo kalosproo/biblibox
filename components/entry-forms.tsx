@@ -1,4 +1,8 @@
 'use client';
+import { GlassCheckbox } from '@/components/glass-controls';
+
+import { GlassSelect } from '@/components/glass-controls';
+
 
 import { useActionState } from 'react';
 import { addEntry, editEntry, type Result } from '@/app/entry-actions';
@@ -18,7 +22,7 @@ export function AddEntry({ title }: { title: TitleSummary }) {
       <input type="hidden" name="source" value={title.source} />
       <input type="hidden" name="source_kind" value={title.source_kind} />
       <input type="hidden" name="external_id" value={title.external_id} />
-      <label>Status<select name="status" defaultValue="completed">{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
+      <label>Status<GlassSelect label="Status" name="status" defaultValue="completed">{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</GlassSelect></label>
       <button className="button" disabled={pending}>{pending?"Adding…":"Add to collection"}</button>
       <Feedback result={result} />
     </form>
@@ -48,17 +52,17 @@ export function EditEntry({ entry, title }: { entry: Entry; title: Title }) {
       <form className="form-stack" action={action} key={entry.updated_at}>
         <input type="hidden" name="id" value={entry.id} />
         <div className="filter-grid">
-          <label>Status<select name="status" defaultValue={entry.status}>{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</select></label>
-          <label>Media type<select name="type_override" defaultValue={entry.type_override ?? ''}><option value="">Default ({title.media_type})</option>{types.filter((type) => type !== title.media_type).map((type) => <option key={type}>{type}</option>)}</select></label>
+          <label>Status<GlassSelect label="Status" name="status" defaultValue={entry.status}>{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</GlassSelect></label>
+          <label>Media type<GlassSelect label="Media type" name="type_override" defaultValue={entry.type_override ?? ''}><option value="">Default ({title.media_type})</option>{types.filter((type) => type !== title.media_type).map((type) => <option key={type}>{type}</option>)}</GlassSelect></label>
           <label>Rating out of 10<input name="rating" type="number" min=".5" max="10" step=".5" defaultValue={entry.rating ?? ''} /></label>
           <label>Rewatches<input name="rewatch_count" type="number" min="0" max="10000" defaultValue={entry.rewatch_count} /></label>
           <label>Started<input name="started_on" type="date" defaultValue={entry.started_on ?? ''} /></label>
           <label>Finished<input name="finished_on" type="date" defaultValue={entry.finished_on ?? ''} /></label>
         </div>
         <label>Review<textarea name="review" maxLength={4000} rows={4} defaultValue={entry.review ?? ''} /></label>
-        <label className="checkbox-label"><input type="checkbox" name="has_spoilers" defaultChecked={entry.has_spoilers} /> Contains spoilers</label>
-        <label className="checkbox-label"><input type="checkbox" name="is_favorite" defaultChecked={entry.is_favorite} /> Favourite</label>
-        <label className="checkbox-label"><input type="checkbox" name="is_private" defaultChecked={entry.is_private} /> Private entry</label>
+        <GlassCheckbox label="Contains spoilers" name="has_spoilers" defaultChecked={entry.has_spoilers} />
+        <GlassCheckbox label="Favourite" name="is_favorite" defaultChecked={entry.is_favorite} />
+        <GlassCheckbox label="Private entry" name="is_private" defaultChecked={entry.is_private} />
         <button name="operation" value="save" className="button" disabled={pending}>Save entry</button>
       </form>
       <Feedback result={result} />

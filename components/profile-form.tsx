@@ -1,3 +1,4 @@
+import { GlassCheckbox } from '@/components/glass-controls';
 import { saveProfile } from '@/app/profile-actions';
 import type { Database } from '@/lib/supabase/database.types';
 
@@ -26,7 +27,7 @@ export function ProfileForm({ profile, context, notice }: {
       <label>Display name<input name="display_name" maxLength={50} defaultValue={profile.display_name ?? ''} required /></label>
       <label>Bio<textarea name="bio" maxLength={280} defaultValue={profile.bio ?? ''} /></label>
       <label>Avatar <small>JPEG, PNG or WebP up to 2 MB</small><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" /></label>
-      <label className="checkbox-label"><input type="checkbox" name="is_public" defaultChecked={profile.is_public} /> Public profile</label>
+      <GlassCheckbox label="Public profile" name="is_public" defaultChecked={profile.is_public} />
       <button className="button" type="submit">{context === 'onboarding' ? 'Create your profile' : 'Save profile'}</button>
     </form>
   );

@@ -1,4 +1,6 @@
 'use client';
+import { GlassSelect } from '@/components/glass-controls';
+
 
 import { useEffect, useId, useState } from 'react';
 import { Poster } from './poster';
@@ -39,9 +41,9 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
       {term.length < 2 && recent.length > 0 && <nav className="journal-tabs" aria-label="Recent searches">{recent.map(value => <button type="button" key={value} onClick={() => setQuery(value)}>{value}</button>)}</nav>}
       <div className="search-controls form-stack glass-controls">
         <label>Title<input type="search" value={query} maxLength={100} onChange={(event) => setQuery(event.target.value)} onFocus={() => { try { const saved = JSON.parse(localStorage.getItem("biblibox-searches") ?? "[]"); if (Array.isArray(saved)) setRecent(saved.filter((value: unknown) => typeof value === "string").slice(0,6)); } catch {} }} onBlur={() => { if (term.length >= 2) { const next = [term, ...recent.filter(value => value !== term)].slice(0, 6); setRecent(next); try { localStorage.setItem("biblibox-searches", JSON.stringify(next)); } catch {} } }} aria-describedby={statusId} /></label>
-        <label>Media type<select value={type} onChange={(event) => setType(event.target.value)}>
+        <label>Media type<GlassSelect label="Media type" value={type} onValueChange={setType}>
           <option value="">All titles</option><option value="movie">Movies</option><option value="series">Series</option><option value="anime">Anime</option>
-        </select></label>
+        </GlassSelect></label>
       </div>
       <p id={statusId} className={current?.error ? "feedback-panel" : undefined} role={current?.error ? "alert" : "status"}>{status}</p>
       {current?.error && <button type="button" className="button secondary" onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry search</button>}
