@@ -1,3 +1,4 @@
+import { SpinPick } from '@/components/spin-pick';
 import { randomInt } from 'node:crypto';
 import Link from 'next/link';
 import { ArchiveDashboard } from '@/components/archive-dashboard';
@@ -35,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <Poster title={entry.title} />
         {entry.title.source_kind !== 'movie' && <ProgressButton id={entry.id} />}
       </div>)}</PosterRail>}
-      {pick && <PosterRail heading="What should I watch?"><Poster title={pick.title} /><a className="button secondary" href="/home">Pick again</a></PosterRail>}
+      {pick && <SpinPick titles={planned.map(entry => entry.title)} initialIndex={planned.indexOf(pick)} />}
       {profile.is_public && !profile.is_hidden && <Link className="button secondary" href={`/u/${profile.username}`}>View and share your public profile</Link>}
     </>}
   />;
