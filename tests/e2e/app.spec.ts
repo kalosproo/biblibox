@@ -113,10 +113,13 @@ test('a guest can find Eega by name with trailing whitespace', async ({ page }) 
   await expect(page.getByRole('region', {name: 'Sample shelf'}).getByRole('link', {name: /Eega/i})).toHaveAttribute('href', '/title/movie/148265');
 });
 
-test('theme selection persists across public pages and reload', async ({page})=>{
+test('dark archive ignores system light mode and legacy preferences', async ({page})=>{
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await page.getByRole('button',{name:'Switch light or dark theme'}).click();
+  await page.context().addCookies([{ name: 'biblibox_theme', value: 'light', url: page.url() }]);
+  await page.reload();
+  await expect(page.getByRole('button', { name: /switch light or dark theme/i })).toHaveCount(0);
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto('/signup');
   await page.reload();

@@ -15,15 +15,6 @@
   --duration-scene: 600ms;
   --ease-cinema: cubic-bezier(.2,.8,.2,1);
 }
-html[data-theme=light] {
-  --ink: #f3efe9;
-  --surface: #fffcf8;
-  --bone: #292326;
-  --muted: #645b5e;
-  --line: #30232b29;
-  --brand-red: #a02435;
-  --accent: #a02435;
-}
 @theme inline {
   --color-cinema-ink: var(--ink);
   --color-cinema-surface: var(--surface);

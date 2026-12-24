@@ -2,7 +2,6 @@
 
 import { House, Library, Film, Sparkles, Tv, Bookmark, Heart, ChartColumn, Settings, Search, Clock, Play, Grid2X2, List, CircleCheck, Plus, Clapperboard } from 'lucide-react';
 import { SearchPalette } from './search-palette';
-import { ThemeSwitch } from './theme-switch';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -73,7 +72,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
           <button type="submit" aria-label="Search"><kbd>Ctrl K</kbd><span>Search</span></button>
         </form>
         <div className="cinema-account-actions">
-          <ThemeSwitch />
+
           {preview ? <Link className="archive-account" href="/login">Sign in</Link> : <Link className="archive-account" href="/settings"><span className="archive-avatar">{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>{profileName || 'Account'}</Link>}
         </div>
       </header>

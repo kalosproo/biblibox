@@ -1,10 +1,7 @@
 import { AmbientMotion } from '@/components/ambient-motion';
 import type { Metadata } from 'next';
+import { Library } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
-import libraryIcon from './icon.png';
-import { cookies } from 'next/headers';
-import { ThemeSwitch } from '@/components/theme-switch';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { brand } from '../lib/brand';
@@ -23,16 +20,15 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   await connection();
-  const preference = (await cookies()).get('biblibox_theme')?.value;
   return (
-    <html lang="en" data-theme={preference === 'light' || preference === 'dark' ? preference : 'system'}>
+    <html lang="en" data-theme="dark">
       <body>
         <ServiceWorker /><AmbientMotion />
         <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="container-width header-inner">
-            <Link className="wordmark" href="/"><Image src={libraryIcon} alt="" width={34} height={34} />{brand}</Link>
-            <ThemeSwitch /><Link className="header-library" href="/library">My library</Link>
+            <Link className="wordmark" href="/"><Library aria-hidden size={30} color="var(--accent)" />{brand}</Link>
+            <Link className="header-library" href="/library">My library</Link>
           </div>
         </header>
         <main id="main-content">{children}</main>
