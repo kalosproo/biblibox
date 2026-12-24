@@ -36,9 +36,8 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
   if (sort === 'year') visible.sort((a, b) => (b.title.release_date || '').localeCompare(a.title.release_date || ''));
   if (sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
-  return <section id="archive" className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
+  return <section className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
     <div className="archive-controls">
-      <h2>{preview ? 'Sample catalogue' : 'Recently added'}</h2>
       <div className="archive-filters">
         {genres.length > 1 && <select aria-label="Filter by genre" value={genre} onChange={event => setGenre(event.target.value)}><option value="">All genres</option>{genres.map(name => <option key={name}>{name}</option>)}</select>}
         <select aria-label="Sort titles" value={sort} onChange={event => setSort(event.target.value)}>
@@ -50,10 +49,10 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
           <button type="button" aria-label="Compact list" aria-pressed={view === 'list'} onClick={() => setView('list')}><ArchiveIcon name="list" /></button>
         </div>
       </div>
+      {!preview && <div className="archive-filters archive-status-filters" aria-label="Filter titles">
+        {statuses.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
+      </div>}
     </div>
-    {!preview && <div className="archive-filters archive-status-filters" aria-label="Filter titles">
-      {statuses.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
-    </div>}
     {visible.length ? <div className={`archive-titles archive-titles--${view}`}>
       {visible.map(({ title, backdrop, genre, status, rating, finishedOn }) => {
         const poster = artwork(title.source, title.poster_path ?? backdrop ?? null, 'w500');
