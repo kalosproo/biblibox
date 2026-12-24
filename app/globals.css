@@ -855,3 +855,25 @@ html[data-theme] :is(.journal-tabs a,.journal-tabs button,.archive-view-switch b
 }
 html[data-theme] .collection-actions .button {width:auto;flex:1 1 70px;padding:8px;min-height:44px;border-radius:10px;font-size:.875rem;}
 html[data-theme] .archive-shell .archive-search kbd {color:var(--bone);background:var(--surface);}
+
+/* Preserve the column width even when a poster has no artwork or word breaks. */
+.catalog-room .poster-grid,
+.catalog-room .compact-list,
+.catalog-room .compact-list li,
+.catalog-room .compact-list a,
+.poster-art,
+.poster-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.poster-art {
+  grid-template-columns: minmax(0, 1fr);
+}
+.poster-art > span {
+  padding: 8px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
