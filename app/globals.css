@@ -975,14 +975,28 @@ details[open] > summary { color: var(--accent); }
   #archive .journal-tabs a { flex: 1 1 auto; text-align: center; }
   #archive .journal-tabs a { padding-inline: 6px; }
 }
-@container (max-width: 355px) {
-  #archive .journal-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-  #archive .archive-filters:not(.archive-status-filters) {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
+#archive .filter-disclosure { display:none; }
+@container (max-width: 580px) {
+  #archive .journal-tabs a { padding-inline: 4px; font-size:.78rem; }
+  #archive .filter-disclosure {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex:1;
+    font-size:.84rem;
   }
-  #archive .archive-filters select { min-width: 0; width: 100%; }
-  #archive .archive-filters select:first-child:nth-last-child(3) { grid-column: 1/-1; }
-  #archive .archive-status-filters button { padding-inline: 7px; }
+  #archive .archive-controls[data-expanded=false] :is(select,.archive-status-filters) { display:none; }
+  #archive .archive-controls[data-expanded=true] .filter-disclosure { border-color:var(--accent); }
+  #archive .archive-filters:not(.archive-status-filters) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  #archive .archive-filters select { min-width:0; width:100%; grid-column:1/-1; font-size:.9rem; }
+  #archive .archive-status-filters button { padding-inline:7px; }
+}
+@container (max-width: 290px) {
+  #archive .journal-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #archive .filter-disclosure { padding-inline:4px; gap:4px; font-size:.79rem; }
 }
 @media(max-width:700px) { #archive { scroll-margin-top: 8px; } }

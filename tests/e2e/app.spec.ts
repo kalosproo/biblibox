@@ -208,3 +208,22 @@ test('capture public journal layouts for visual review', async ({ page }, info) 
     }
   }
 });
+
+test('phone filter disclosure preserves genre and keeps the layout switch reachable', async ({page}) => {
+  await page.setViewportSize({width:390, height:820});
+  await page.goto('/#archive');
+  const shelf = page.getByRole('region', {name: 'Sample shelf'});
+  const toggle = shelf.getByRole('button', {name:/Filter & sort/});
+  const genre = shelf.getByLabel('Filter by genre');
+  await expect(genre).toBeHidden();
+  await toggle.click();
+  await genre.selectOption('Crime');
+  await toggle.click();
+  await expect(toggle).toHaveText('Filter & sort (1)');
+  await expect(genre).toBeHidden();
+  await expect(shelf.getByRole('link')).toHaveCount(2);
+  await shelf.getByRole('button', {name:'Compact list'}).click();
+  await page.setViewportSize({width:1440, height:900});
+  await expect(toggle).toBeHidden();
+  await expect(genre).toHaveValue('Crime');
+});

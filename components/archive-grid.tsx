@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { artwork, titleHref } from '@/lib/artwork';
@@ -30,6 +31,8 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
   const [sort, setSort] = useState('recent');
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [genre, setGenre] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const selections = [genre, filter !== 'all', sort !== 'recent'].filter(Boolean).length;
   const genres = [...new Set(items.filter(item => !initialType || item.title.media_type === initialType).flatMap(item => item.genre ? [item.genre] : []))].sort();
   const visible = items.filter(item => (!genre || genre === item.genre) && (!initialType || item.title.media_type === initialType) && (filter === 'all' || (filter === 'favorite' ? item.favorite : item.status === filter)));
   if (sort === 'name') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
@@ -37,17 +40,22 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
   if (sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
   return <section className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
-    <div className="archive-controls">
+    <div className="archive-controls" data-expanded={expanded}>
       <div className="archive-filters">
+        <button type="button" className="filter-disclosure" aria-expanded={expanded}
+          onClick={() => setExpanded(open => !open)}>
+          <SlidersHorizontal size={16} aria-hidden />
+          Filter &amp; sort{selections > 0 ? ' (' + selections + ')' : ''}
+        </button>
+        <div className="archive-view-switch" aria-label="Collection layout">
+          <button type="button" aria-label="Poster grid" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><ArchiveIcon name="grid" /></button>
+          <button type="button" aria-label="Compact list" aria-pressed={view === 'list'} onClick={() => setView('list')}><ArchiveIcon name="list" /></button>
+        </div>
         {genres.length > 1 && <select aria-label="Filter by genre" value={genre} onChange={event => setGenre(event.target.value)}><option value="">All genres</option>{genres.map(name => <option key={name}>{name}</option>)}</select>}
         <select aria-label="Sort titles" value={sort} onChange={event => setSort(event.target.value)}>
           <option value="recent">{preview ? 'Catalogue order' : 'Recently added'}</option><option value="name">Title</option>
           <option value="year">Release year</option>{!preview && <option value="rating">Rating</option>}
         </select>
-        <div className="archive-view-switch" aria-label="Collection layout">
-          <button type="button" aria-label="Poster grid" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><ArchiveIcon name="grid" /></button>
-          <button type="button" aria-label="Compact list" aria-pressed={view === 'list'} onClick={() => setView('list')}><ArchiveIcon name="list" /></button>
-        </div>
       </div>
       {!preview && <div className="archive-filters archive-status-filters" aria-label="Filter titles">
         {statuses.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
@@ -62,7 +70,7 @@ export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveIte
             {status && <span className={`archive-status archive-status--${status}`}>{labels[status] ?? status}</span>}
           </div>
           <div className="archive-poster-meta">
-            <strong>{title.name}</strong>{status && view === 'list' && <small>{labels[status] ?? status}</small>}{finishedOn && <small>Finished <time dateTime={finishedOn}>{finishedOn}</time></small>}
+            <strong>{title.name}</strong>{status && view === 'list' && <small>{labels[status] ?? status}</small>}{finishedOn && <small>Finished <time dateTime={finishedOn}>{new Date(finishedOn + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time></small>}
             <small>{rating != null && <><span className="archive-rating">★ {rating}</span> · </>}{[title.media_type, title.release_date?.slice(0, 4) || genre].filter(Boolean).join(' · ')}</small>
           </div>
         </Link>;
