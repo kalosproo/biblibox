@@ -31,7 +31,7 @@ export function ShareButtons({ url, qr }: { url: string; qr: boolean }) {
     </div>
     <p role="status">{message}</p>
     <details><summary>{qr ? 'QR code and link' : 'Show link'}</summary>
-      <label>Share link<input readOnly value={url} onFocus={(event) => event.target.select()} /></label>
+      <label>Share link<textarea rows={2} className="share-url" readOnly value={url} onFocus={(event) => event.target.select()} /></label>
       {qr && <a href={`/api/qr?path=${encodeURIComponent(new URL(url).pathname)}`} target="_blank" rel="noreferrer">Open QR code</a>}
     </details>
   </div>;

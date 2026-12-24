@@ -69,7 +69,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
           <ArchiveIcon name="search" />
           <input ref={field} type="search" name="q" maxLength={100} placeholder={preview ? "Search catalogue" : "Search library"} aria-label={preview ? "Search movies, anime and series" : "Search saved titles"} defaultValue={query} />
           {preview && type && <input type="hidden" name="type" value={type} />}
-          <button type="submit" aria-label="Search"><kbd>Ctrl K</kbd><span>Search</span></button>
+          <button type="submit" aria-label="Search"><ArchiveIcon name="search" /><kbd>Ctrl K</kbd><span>Search</span></button>
         </form>
         <div className="cinema-account-actions">
 

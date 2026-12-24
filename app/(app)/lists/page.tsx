@@ -10,7 +10,7 @@ export default async function Lists() {
   if (error) throw new Error('Could not load shelves.');
   return <section className="container-width page-stack"><h1>Shelves</h1>
     {!data.length && <p>You haven’t created a shelf yet.</p>}
-    <ul className="compact-list">{data.map((list) => <li key={list.id}>
+    <ul className="compact-list shelf-index">{data.map((list) => <li key={list.id}>
       <Link href={`/lists/${list.id}`}>{list.name}</Link><span>{list.description}</span><span>{list.is_public ? 'Public' : 'Private'}</span>
     </li>)}</ul>
     <details><summary>Create a shelf</summary><ListForm /></details>

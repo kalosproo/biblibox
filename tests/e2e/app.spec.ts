@@ -150,3 +150,19 @@ test('browse featured titles and narrow the poster grid by genre', async ({ page
   await shelf.getByLabel('Filter by genre').selectOption('');
   await expect(shelf.getByRole('link', { name: /Interstellar/ })).toBeVisible();
 });
+
+test('narrow guest controls and dialog stay readable with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const date = page.getByLabel('Finished on');
+  await expect(date).toBeVisible();
+  await expect.poll(() => date.evaluate(el => el.clientWidth)).toBeGreaterThan(180);
+  await expect(page.getByRole('button', { name: 'Search', exact: true }).locator('svg')).toBeVisible();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'More destinations' });
+  await expect(menu).toHaveCSS('background-color', 'rgb(29, 34, 43)');
+  await expect(menu).toHaveCSS('animation-name', 'none');
+  await menu.getByRole('button', { name: 'Close' }).click();
+  await expect(menu).toBeHidden();
+});

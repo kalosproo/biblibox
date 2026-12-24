@@ -53,10 +53,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   }
 
   return new ImageResponse(
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: story ? 64 : 24, width: '100%', height: '100%', padding: story ? 80 : 48, background: '#fafafa', color: '#171717' }}>
-      <div style={{ display: 'flex', color: '#171717', fontSize: 28 }}>{brand}</div>
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: story ? 64 : 24, width: '100%', height: '100%', padding: story ? 80 : 48, background: '#111319', color: '#f5f1e8' }}>
+      <div style={{ display: 'flex', color: '#e7bd71', fontSize: 28 }}>{brand}</div>
       <div style={{ display: 'flex', fontSize: story ? 78 : 54, fontWeight: 700 }}>{title.slice(0, 110)}</div>
-      <div style={{ display: 'flex', fontSize: 28, color: '#565656' }}>{subtitle}</div>
+      <div style={{ display: 'flex', fontSize: 28, color: '#b4bcc9' }}>{subtitle}</div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
         {posters.map((poster) => {
           const src = artwork(poster.source, poster.poster_path, story ? 'w500' : 'w342');
@@ -66,7 +66,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
             // ImageResponse renders images directly through Satori.
             // eslint-disable-next-line @next/next/no-img-element
             ? <img key={poster.external_id} src={src} alt={poster.name} width={posterWidth} height={posterHeight} style={{ objectFit: 'cover', borderRadius: 12 }} />
-            : <div key={poster.external_id} style={{ display: 'flex', width: posterWidth, height: posterHeight, padding: 12, alignItems: 'center', background: '#f0f0f0', fontSize: 20 }}>{poster.name}</div>;
+            : <div key={poster.external_id} style={{ display: 'flex', width: posterWidth, height: posterHeight, padding: 12, alignItems: 'center', background: '#1d222b', fontSize: 20 }}>{poster.name}</div>;
         })}
       </div>
     </div>,
