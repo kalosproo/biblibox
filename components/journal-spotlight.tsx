@@ -3,46 +3,46 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Plus, Library, Sparkles, Film } from 'lucide-react';
 import { artwork, titleHref } from '@/lib/artwork';
 import type { ArchiveItem } from './archive-grid';
-import { JournalDepth } from './journal-depth';
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import { GuestGuide } from './guest-guide';
+import { Projector } from './projector';
 
-export function JournalSpotlight({ items, preview }: { items: ArchiveItem[]; preview: boolean }) {
+export function JournalSpotlight({ items, preview, name }: { items: ArchiveItem[]; preview: boolean; name?: string }) {
   const [index, setIndex] = useState(0);
-  const current = items[index % items.length];
-  const image = current && artwork(current.title.source, current.backdrop ?? current.title.poster_path, 'w1280');
+  const current = items[index];
+  const poster = current && artwork(current.title.source, current.title.poster_path, 'w342');
   function step(direction: number) {
     setIndex(previous => (previous + direction + items.length) % items.length);
   }
-  const stack = items.slice(0, 3).map((_, offset) => {
-    const { title } = items[(index + offset) % items.length];
-    return { key: titleHref(title), src: artwork(title.source, title.poster_path, 'w500') };
-  });
-  return <header className="journal-spotlight" data-has-art={!!stack[0]?.src}>
-    {image && <Image key={image} src={image} fill preload={index === 0} sizes="(max-width: 800px) 100vw, (max-width: 1600px) 80vw, 1280px" alt="" className="spotlight-art" />}
-    <div className="spotlight-content">
-      <h1>Your watch journal</h1>
-      <div aria-live="polite" aria-atomic="true">
-        {current ? <div className="feature-caption" key={titleHref(current.title)}>
-          <h2>{current.title.name}</h2>
-          <p>{[current.title.release_date?.slice(0, 4), current.genre, { movie: 'Movie', anime: 'Anime', series: 'Web series' }[current.title.media_type]].filter(Boolean).join(' · ')}</p>
-        </div> : <h2>{preview ? 'Explore the catalogue' : 'Start your collection'}</h2>}
-      </div>
-      <div className="spotlight-actions">
-        <Link className="button" href={preview ? '#log-title' : '/search'}><Plus aria-hidden size={18} />Log a title</Link>
-        {current && <Link className="spotlight-log" href={titleHref(current.title)}>View title<ArrowRight aria-hidden size={16} /></Link>}
+  return <header className="journal-spotlight">
+    <Projector frame={index} />
+    <div className="journal-intro">
+      <p className="chapter-label"><Sparkles size={15} aria-hidden />{preview ? 'Guest edition' : 'Welcome back' + (name ? ', ' + name : '')}</p>
+      <h1>Your watch <em>journal</em><span aria-hidden>.</span></h1>
+      <p>{preview ? 'Log movies, series and anime as you finish them. No account needed.' :
+        'Log a new title, revisit a favorite or pick up where you left off.'}</p>
+      <div className="hero-actions">
+        <Link className="button" href={preview ? '#log-title' : '/search'}><Plus aria-hidden size={19} />Log a title</Link>
+        {preview ? <GuestGuide /> : <Link className="guide-launch" href="/library"><Library size={17} aria-hidden />My library</Link>}
       </div>
     </div>
-    {stack[0]?.src && <JournalDepth className="feature-stack">
-      {stack.map(({ key, src }, position) => src && <div className="feature-print" key={key} data-position={position}>
-        <Image src={src} fill sizes="(max-width: 600px) 100px, 185px" alt="" />
-      </div>)}
-    </JournalDepth>}
-    {items.length > 1 && <div className="spotlight-controls">
-      <button type="button" onClick={() => step(-1)} aria-label="Previous featured title"><ArrowLeft size={18} /></button>
-      <span>{String(index % items.length + 1).padStart(2,'0')} / {String(items.length).padStart(2,'0')}</span>
-      <button type="button" onClick={() => step(1)} aria-label="Next featured title"><ArrowRight size={18} /></button>
+    {current && <div className="memory-ticket">
+      <div className="feature-caption" key={titleHref(current.title)}>
+        <Link href={titleHref(current.title)} className="ticket-poster" aria-label="View title">
+          {poster ? <Image src={poster} alt="" fill sizes="48px" /> : <Film size={20} aria-hidden />}
+        </Link>
+        <div aria-live="polite" aria-atomic="true">
+          <small>{preview ? 'From the catalogue' : 'In your library'}</small>
+          <h2><Link href={titleHref(current.title)}>{current.title.name}</Link></h2>
+          <p>{[current.title.release_date?.slice(0,4),current.genre,{movie:'Movie',anime:'Anime',series:'Web series'}[current.title.media_type]].filter(Boolean).join(' · ')}</p>
+        </div>
+      </div>
+      {items.length > 1 && <div className="ticket-controls">
+        <button type="button" onClick={() => step(-1)} aria-label="Previous featured title"><ArrowLeft size={17} /></button>
+        <button type="button" onClick={() => step(1)} aria-label="Next featured title"><ArrowRight size={17} /></button>
+      </div>}
     </div>}
   </header>;
 }

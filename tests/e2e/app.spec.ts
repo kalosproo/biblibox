@@ -108,6 +108,64 @@ test('guest records a completion date and finds it again by category after reloa
   await expect(journal.getByRole('listitem')).toContainText('FrierenAnimeCompleted2026-12-01');
 });
 
+test('guest history keeps 1,200 local entries searchable with only six rendered', async ({ page }) => {
+  await page.setViewportSize({width:320,height:740});
+  await page.addInitScript(() => {
+    for (let i = 0; i < 1200; i++) {
+      const category = i % 2 ? 'Movies' : 'Anime';
+      const name = 'Journal entry ' + String(i).padStart(4,'0');
+      localStorage.setItem('biblibox:journal:v1:' + category + ':' + name.toLowerCase(),
+        JSON.stringify({name,category,finished:'2025-04-12'}));
+    }
+  });
+  await page.goto('/');
+  const history = page.getByRole('region', { name: 'Personal watch history' });
+  await expect(history.getByRole('listitem')).toHaveCount(6);
+  await expect(history).toContainText('1–6 of 1200');
+  await history.getByRole('button', {name:'Next history page'}).click();
+  await expect(history).toContainText('7–12 of 1200');
+  await history.getByRole('button', {name:'Movies'}).click();
+  await expect(history).toContainText('1–6 of 600');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await history.getByRole('searchbox').fill('1199');
+  await expect(history.getByRole('listitem')).toHaveCount(1);
+  await expect(history).toContainText('Journal entry 1199');
+});
+
+test('a phone guest can read the guide, dismiss it and search the sample shelf', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const guide = page.getByRole('button', { name: 'How it works' });
+  await guide.click();
+  const help = page.getByRole('dialog', { name: 'Your first entry' });
+  await expect(help).toContainText('Guest entries stay in this browser');
+  expect(await help.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(guide).toBeFocused();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const field = page.getByRole('dialog', { name: 'Search catalogue' }).getByRole('searchbox');
+  await expect(field).toBeFocused();
+  await field.fill('Eega');
+  await field.press('Enter');
+  await expect(page).toHaveURL(/q=Eega#archive$/);
+  await expect(page.getByRole('region', {name: 'Sample shelf'}).getByRole('link')).toHaveCount(1);
+});
+
+test('the journal has a still when motion is disabled, including after a live preference change', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const canvas = page.locator('.projector canvas');
+  if (await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))) {
+    await expect(canvas).toHaveAttribute('data-rendered', 'true', {timeout: 12000});
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).not.toHaveAttribute('data-rendered', 'true');
+  await expect(canvas).toHaveCSS('opacity', '0');
+  await expect(page.locator('.projector').evaluate(el => getComputedStyle(el, '::before').backgroundImage)).resolves.toContain('reel.webp');
+  expect((await request.get('/reel.webp')).ok()).toBe(true);
+});
+
 test('a guest can find Eega by name with trailing whitespace', async ({ page }) => {
   await page.goto('/?q=eega%20');
   await expect(page.getByRole('region', {name: 'Sample shelf'}).getByRole('link', {name: /Eega/i})).toHaveAttribute('href', '/title/movie/148265');

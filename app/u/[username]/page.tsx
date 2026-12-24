@@ -38,7 +38,7 @@ export default async function Profile({ params }: Props) {
   return <article>
     <header className="title-hero">
       <div className="container-width title-heading">
-        {avatar && <Image className="profile-avatar" src={avatar} alt="" width={72} height={72} unoptimized />}
+        {avatar ? <Image className="profile-avatar" src={avatar} alt="" width={72} height={72} unoptimized /> : <span aria-hidden className="profile-initial">{(profile.display_name || profile.username || "B").charAt(0).toUpperCase()}</span>}
         <div>
           <p className="credits">@{profile.username}</p>
           <h1>{profile.display_name ?? profile.username}</h1>

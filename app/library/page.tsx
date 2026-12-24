@@ -1,6 +1,7 @@
 import { languageName, statusLabel, typeLabel } from '@/lib/journal-labels';
 import { GlassCheckbox } from '@/components/glass-controls';
 import { GlassSelect } from '@/components/glass-controls';
+import { Plus, Search, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { Poster } from '@/components/poster';
@@ -51,16 +52,16 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   const pageEntries=visible.slice((currentPage-1)*48,currentPage*48);
   function pageHref(page:number) {
     const params=new URLSearchParams();
-    for(const [key,value] of Object.entries(options)) if(value) params.set(key,String(value));
+    for(const [key,value] of Object.entries<string | number | undefined>(options)) if(value) params.set(key,String(value));
     params.set('page',String(page));
     return '/library?'+params;
   }
   return (
     <ArchiveShell profileName={profile.display_name ?? profile.username}>
       <section className="container-width page-stack catalog-room">
-      <header className="catalog-cover"><h1>{options.favorite ? 'Favorites' : options.status === 'planned' ? 'Watchlist' : options.status === 'completed' ? 'Completed' : 'Library'}</h1><p>{visible.length} {visible.length === 1 ? 'title' : 'titles'} in this view</p></header>
+      <header className="catalog-cover library-cover"><div><h1>{options.favorite ? 'Favorites' : options.status === 'planned' ? 'Watchlist' : options.status === 'completed' ? 'Completed' : 'Library'}</h1><p>{visible.length} {visible.length === 1 ? 'title' : 'titles'} in this view</p></div><Link className="button" href="/search"><Plus size={18} aria-hidden />Log a title</Link></header>
       <nav className="journal-tabs" aria-label="Active filters">
-        {Object.entries(options).filter(([key,value]) => value && !["page","sort","view"].includes(key)).map(([key,value]) => {
+        {Object.entries<string | number | undefined>(options).filter(([key,value]) => value && !["page","sort","view"].includes(key)).map(([key,value]) => {
           const params = new URLSearchParams(pageHref(1).split("?")[1]);
           params.delete(key);
           return <Link key={key} href={"/library?" + params} aria-label={"Remove " + key + " filter"}>{key === "favorite" ? "Favorites" : key === "language" ? languageName(String(value)) : key === "type" ? typeLabel[String(value)] : key === "status" ? statusLabel[String(value)] : String(value)} ×</Link>;
@@ -68,10 +69,10 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       </nav>
       {entries.length > 0 && <form key={pageHref(1)} className="form-stack glass-controls">
         <div className="filter-grid">
-          <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
+          <label className="saved-query">Search library<span><Search size={17} aria-hidden /><input placeholder="Search saved titles" name="q" type="search" defaultValue={options.q} maxLength={100} /></span></label>
           <label>Type<GlassSelect label="Type" name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type} value={type}>{typeLabel[type]}</option>)}</GlassSelect></label>
           <label>Status<GlassSelect label="Status" name="status" defaultValue={options.status}><option value="">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}</GlassSelect></label>
-          <details className="advanced-filters"><summary>More filters</summary><div><label>Original language<GlassSelect label="Original language" name="language" defaultValue={options.language}><option value="">All languages</option>{[...new Set(entries.flatMap(e => e.title.original_language ? [e.title.original_language] : []))].sort().map(code => <option key={code} value={code}>{languageName(code)}</option>)}</GlassSelect></label>
+          <details className="advanced-filters"><summary><span><SlidersHorizontal size={16} aria-hidden />More filters</span></summary><div><label>Original language<GlassSelect label="Original language" name="language" defaultValue={options.language}><option value="">All languages</option>{[...new Set(entries.flatMap(e => e.title.original_language ? [e.title.original_language] : []))].sort().map(code => <option key={code} value={code}>{languageName(code)}</option>)}</GlassSelect></label>
           <label>Genre<GlassSelect label="Genre" name="genre" defaultValue={options.genre}><option value="">All genres</option>{genres.map((genre) => <option key={genre}>{genre}</option>)}</GlassSelect></label>
           <label>Year<GlassSelect label="Year" name="year" defaultValue={options.year}><option value="">All years</option>{years.map((year) => <option key={year}>{year}</option>)}</GlassSelect></label>
           <label>Minimum rating<GlassSelect label="Minimum rating" name="rating" defaultValue={options.rating}><option value="">Any rating</option>{[2, 4, 6, 8, 10].map((rating) => <option key={rating}>{rating}</option>)}</GlassSelect></label>

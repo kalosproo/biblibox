@@ -5,7 +5,8 @@ import { SearchPalette } from './search-palette';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { brand } from '@/lib/brand';
+import { Wordmark } from './wordmark';
+import { Ellipsis, UserRound, X, ChevronDown } from 'lucide-react';
 
 const icons = { home: House, library: Library, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartColumn, settings: Settings, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
 export function ArchiveIcon({ name }: { name: keyof typeof icons }) {
@@ -22,60 +23,98 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
   const active = pathname !== "/library" ? pathname : params.get("favorite") === "1" ? "/library?favorite=1" :
     status === "planned" || status === "completed" ? "/library?status=" + status : pathname;
   const field = useRef<HTMLInputElement>(null);
-
+  const mobileSearch = useRef<HTMLDialogElement>(null);
+  function openSearch() {
+    mobileSearch.current?.showModal();
+    mobileSearch.current?.querySelector('input')?.focus();
+  }
+  const term = query || (pathname === '/library' ? params.get('q') ?? '' : '');
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if (preview && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
         event.preventDefault();
-        if (preview) field.current?.focus();
+        if (field.current?.offsetWidth) field.current.focus();
+        else openSearch();
       }
     }
     window.addEventListener('keydown', focusSearch);
     return () => window.removeEventListener('keydown', focusSearch);
   }, [preview]);
-  const sidebar = [
+
+  const links = [
     ['Home', preview ? '/' : '/home', 'home'],
-    ['Library', '/library', 'library'],
+    ['Library', preview ? '/library#archive' : '/library', 'library'],
     ['Log a title', preview ? '/#log-title' : '/search', 'add'],
     ['Insights', '/insights', 'stats'],
-    ['Favorites', preview ? '/login' : '/library?favorite=1', 'heart'],
-    ['Watchlist', preview ? '/login' : '/library?status=planned', 'clock'],
-    ['Completed', preview ? '/login' : '/library?status=completed', 'check'],
-    ...(!preview ? [['Discover','/discover','search'], ['Shelves', '/lists', 'library'], ['Settings', '/settings', 'settings']] as const : []),
+  ] as const;
+  const others = preview ? [
+    ['Watch history', '/#history', 'clock'],
+    ['Sample catalogue', '/#archive', 'movie'],
+    ['Create account', '/signup', 'add'],
+    ['About Biblibox', '/about', 'library'],
+  ] as const : [
+    ['Favorites', '/library?favorite=1', 'heart'],
+    ['Watchlist', '/library?status=planned', 'saved'],
+    ['Completed', '/library?status=completed', 'check'],
+    ['Discover', '/discover', 'search'],
+    ['Shelves', '/lists', 'library'],
+    ['Wrapped', '/wrapped', 'movie'],
+    ['Settings', '/settings', 'settings'],
   ] as const;
 
+  function navigation(mobile: boolean) {
+    return <nav className={mobile ? 'studio-dock' : 'studio-nav'} aria-label={mobile ? 'Primary navigation' : 'Watch archive'}>
+      {links.map(([name,href,icon]) => <Link key={name} href={href} title={name} aria-label={name}
+        aria-current={(active === href || (name === 'Library' && pathname === '/library')) ? 'page' : undefined}>
+        <ArchiveIcon name={icon}/><span>{name}</span>
+      </Link>)}
+      <button type="button" aria-haspopup="dialog" title="More" aria-label="More" onClick={() => more.current?.showModal()}>
+        <Ellipsis size={20} aria-hidden /><span>More</span>
+      </button>
+    </nav>;
+  }
+  function search(mobile: boolean) {
+    return <form key={term} action={preview ? '/#archive' : '/library'} role="search" className="studio-search"
+      onSubmit={() => mobileSearch.current?.close()}>
+      <input ref={mobile ? undefined : field} type="search" name="q" maxLength={100}
+        placeholder={preview ? 'Search catalogue' : 'Search library'}
+        aria-label={preview ? 'Search movies, anime and series' : 'Search saved titles'} defaultValue={term} />
+      {preview && type && <input type="hidden" name="type" value={type} />}
+      <button type="submit" aria-label="Search"><Search size={18} aria-hidden /></button>
+      {preview && !mobile && <kbd>Ctrl K</kbd>}
+    </form>;
+  }
   return <div className="archive-shell">
-    <aside className="archive-sidebar">
-      <Link className="archive-brand" href="/"><span className="archive-mark"><ArchiveIcon name="library" /></span><span>{brand.toLowerCase()}<b aria-hidden="true">.</b></span></Link>
-      <nav aria-label="Watch archive">
-        {sidebar.map(([name, href, icon], index) => <Link key={name} href={href}
-          title={name} className={`archive-nav-link${index === 4 ? ' nav-separator' : ''}`}
-          aria-current={href === active ? 'page' : undefined}>
-          <ArchiveIcon name={icon} /><span>{name}</span>
-        </Link>)}
-      </nav>
-    </aside>
-    <nav className="journal-dock" aria-label="Primary navigation">
-      {sidebar.slice(0,4).map(([name,href,icon])=><Link key={name} href={href} aria-current={active===href?'page':undefined}><ArchiveIcon name={icon}/><span>{name}</span></Link>)}
-      <button type="button" aria-haspopup="dialog" onClick={()=>more.current?.showModal()}><ArchiveIcon name="list"/><span>More</span></button>
-    </nav>
-    <dialog ref={more} className="journal-menu" aria-label="More destinations">
-      <div className="form-links"><h2>More</h2><button type="button" className="button secondary" onClick={()=>more.current?.close()}>Close</button></div>
-      {sidebar.slice(4).map(([name,href,icon])=><Link key={name} href={href} aria-current={active === href ? "page" : undefined} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
+    <header className="studio-bar">
+      <Wordmark />
+      {navigation(false)}
+      {search(false)}
+      <button className="mobile-search" aria-label="Search" aria-haspopup="dialog" onClick={openSearch}>
+        <Search size={19} aria-hidden />
+      </button>
+      {preview ? <Link className="studio-login" href="/login"><UserRound size={17} aria-hidden />Sign in</Link> :
+        <Link className="studio-profile" href="/settings" title="Profile and settings" aria-label="Profile and settings">
+          <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span><ChevronDown aria-hidden size={16}/>
+        </Link>}
+    </header>
+    {navigation(true)}
+    <dialog ref={mobileSearch} className="lookup-sheet" aria-label={preview ? 'Search catalogue' : 'Search library'}
+      onClick={event => { if(event.target === mobileSearch.current) mobileSearch.current.close(); }}>
+      <section>
+        <header><h2>{preview ? 'Search catalogue' : 'Search library'}</h2>
+          <button aria-label="Close search" onClick={() => mobileSearch.current?.close()}><X size={19} aria-hidden /></button>
+        </header>
+        {search(true)}
+        {!preview && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search the catalogue to log a title →</Link>}
+      </section>
     </dialog>
-    <div className="archive-workspace">{!preview && <SearchPalette />}
-      <header className="archive-toolbar">
-        <form action={preview ? '/' : '/library'} role="search" className="archive-search">
-          <ArchiveIcon name="search" />
-          <input ref={field} type="search" name="q" maxLength={100} placeholder={preview ? "Search catalogue" : "Search library"} aria-label={preview ? "Search movies, anime and series" : "Search saved titles"} defaultValue={query} />
-          {preview && type && <input type="hidden" name="type" value={type} />}
-          <button type="submit" aria-label="Search"><ArchiveIcon name="search" /><kbd>Ctrl K</kbd><span>Search</span></button>
-        </form>
-        <div className="cinema-account-actions">
-
-          {preview ? <Link className="archive-account" href="/login">Sign in</Link> : <Link className="archive-account" href="/settings"><span className="archive-avatar">{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>{profileName || 'Account'}</Link>}
-        </div>
-      </header>
+    <dialog ref={more} className="journal-menu" aria-label="More destinations"
+      onClick={event => { if (event.target === more.current) more.current.close(); }}>
+      <div className="form-links"><h2>More</h2><button type="button" className="button secondary" onClick={()=>more.current?.close()}>Close</button></div>
+      {others.map(([name,href,icon])=><Link key={name} href={href} aria-current={active === href ? "page" : undefined} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
+    </dialog>
+    <div className="archive-workspace">
+      {!preview && <SearchPalette />}
       {children}
     </div>
   </div>;

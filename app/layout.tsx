@@ -1,6 +1,6 @@
 import { AmbientMotion } from '@/components/ambient-motion';
 import type { Metadata } from 'next';
-import { Library } from 'lucide-react';
+import { Wordmark } from '@/components/wordmark';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
@@ -12,6 +12,7 @@ import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './cinema.css';
+import './glass.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="container-width header-inner">
-            <Link className="wordmark" href="/"><Library aria-hidden size={30} color="var(--accent)" />{brand}</Link>
+            <Wordmark />
             <Link className="header-library" href="/library">My library</Link>
           </div>
         </header>

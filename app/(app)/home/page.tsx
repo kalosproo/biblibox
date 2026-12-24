@@ -1,3 +1,4 @@
+import { Library, CircleCheck, Bookmark, ArrowUpRight } from 'lucide-react';
 import { SpinPick } from '@/components/spin-pick';
 import { randomInt } from 'node:crypto';
 import Link from 'next/link';
@@ -29,11 +30,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   const { type } = await searchParams;
   const activeType = typeof type === 'string' && ['movie', 'anime', 'series'].includes(type) ? type : '';
 
-  return <ArchiveDashboard items={recent.filter(entry => !activeType || (entry.type_override ?? entry.title.media_type) === activeType).slice(0, 6).map(archiveItem)}
+  return <ArchiveDashboard name={profile.display_name ?? profile.username ?? undefined} items={recent.filter(entry => !activeType || (entry.type_override ?? entry.title.media_type) === activeType).slice(0, 6).map(archiveItem)}
     summary={<nav className="journal-summary" aria-label="Library summary">
-      <Link href="/library"><strong>{entries.length}</strong>Titles</Link>
-      <Link href="/library?status=completed"><strong>{entries.filter(entry => entry.status === "completed").length}</strong>Completed</Link>
-      <Link href="/library?status=planned"><strong>{planned.length}</strong>Watchlist</Link>
+      <Link href="/library"><Library aria-hidden /><strong>{entries.length}</strong><span>Titles</span><ArrowUpRight aria-hidden /></Link>
+      <Link href="/library?status=completed"><CircleCheck aria-hidden /><strong>{entries.filter(entry => entry.status === "completed").length}</strong><span>Completed</span><ArrowUpRight aria-hidden /></Link>
+      <Link href="/library?status=planned"><Bookmark aria-hidden /><strong>{planned.length}</strong><span>Watchlist</span><ArrowUpRight aria-hidden /></Link>
     </nav>}
     type={activeType}
     extra={<>

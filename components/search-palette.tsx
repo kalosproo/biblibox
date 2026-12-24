@@ -10,7 +10,7 @@ export function SearchPalette() {
     const open = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        if (!dialog.current?.open) {
+        if (!document.querySelector('dialog[open]')) {
           dialog.current?.showModal();
           dialog.current?.querySelector('input')?.focus();
         }

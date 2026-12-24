@@ -5,17 +5,17 @@ import type { ReactNode } from 'react';
 import { ArchiveGrid, type ArchiveItem } from './archive-grid';
 import { GuestJournal } from './guest-journal';
 
-export function ArchiveDashboard({ items, preview = false, type = '', query, summary, extra }: {
-  items: ArchiveItem[]; preview?: boolean; type?: string; query?: string; summary?: ReactNode; extra?: ReactNode;
+export function ArchiveDashboard({ items, preview = false, type = '', query, name, summary, extra }: {
+  items: ArchiveItem[]; preview?: boolean; type?: string; query?: string; name?: string; summary?: ReactNode; extra?: ReactNode;
 }) {
   const base = preview ? '/' : '/home';
   return <div className="cinema-dashboard journal">
-    <JournalSpotlight key={type + (query ?? '')} preview={preview} items={items.filter(item => !type || item.title.media_type === type).slice(0, 8)} />
+    <JournalSpotlight name={name} key={type + (query ?? '')} preview={preview} items={items.filter(item => !type || item.title.media_type === type).slice(0, 8)} />
     {summary}
-    {preview && <GuestJournal query={query} />}
+    {preview && <GuestJournal key={query} query={query} />}
     <section id="archive" className="journal-pane" aria-label="Title index">
       <header className="archive-section-heading">
-        <h2>{preview ? "Sample catalogue" : "Recently added"}</h2>
+        <h2>{preview ? query ? "Search results" : "Sample catalogue" : "Recently added"}</h2>
         {!preview && <Link href={type ? "/library?type=" + type : "/library"}>View full library <span aria-hidden="true">→</span></Link>}
       </header>
       <nav className="journal-tabs" aria-label="Filter catalogue by category">
