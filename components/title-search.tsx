@@ -47,7 +47,7 @@ export function TitleSearch({ initialQuery = '' }: { initialQuery?: string }) {
       </div>
       <p id={statusId} className={current?.error ? "feedback-panel" : undefined} role={current?.error ? "alert" : "status"}>{status}</p>
       {current?.error && <button type="button" className="button secondary" onClick={()=>{setResult(null);retry(n=>n+1);}}>Retry search</button>}
-      <div className="poster-grid" aria-busy={term.length>=2 && !current}>{(term.length>=2 ? (current ?? result)?.titles : [])?.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
+      <div className="poster-grid search-results" aria-busy={term.length>=2 && !current}>{(term.length>=2 ? (current ?? result)?.titles : [])?.map((title) => <article className="entry-editor" key={`${title.source_kind}:${title.external_id}`}><Poster title={title} /><AddEntry title={title} /></article>)}</div>
     </>
   );
 }

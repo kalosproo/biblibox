@@ -577,13 +577,13 @@ html[data-theme] :is(.journal-head,.catalog-cover) p { color: var(--muted); max-
 .journal-covers a { border:1px solid #ffffff42; box-shadow:0 12px 24px #0004; transform:rotate(4deg); }
 .journal-covers a:nth-child(2) { transform: translateY(-5px) rotate(-4deg); }
 .glass-controls { max-width:none; padding:clamp(1rem,3vw,2rem);border-radius:1rem; }
-.catalog-room .poster-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));}
+
 .catalog-room .entry-editor {padding:.7rem;border:1px solid var(--journal-edge);border-radius:1rem;background:var(--journal-glass);}
 html[data-theme] .auth-glass {overflow:hidden;padding-top:clamp(7rem,15vw,10rem);}
 .auth-glass::before {display:block;inset:0 0 auto;height:clamp(6rem,14vw,9rem);border-radius:0;background:linear-gradient(to top,var(--surface),transparent 65%),url('/archive-cinema.webp') center 45% / cover;}
 html[data-theme] .archive-nav-link[aria-current=page] {box-shadow:inset 3px 0 var(--brand-red);}
 @media(max-width:650px) {
-  .catalog-room .poster-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+
   .catalog-room .search-controls {grid-template-columns:1fr;}
   .journal-head {align-items:center;}
   html[data-theme] .journal-head {padding:1.25rem;}
@@ -627,7 +627,7 @@ input::file-selector-button {background:var(--surface-2);color:var(--bone);borde
 .settings-room > section {max-width:900px;}
 .settings-room .form-stack {max-width:640px;}
 .catalog-room .compact-list li {grid-template-columns:minmax(0,2fr) minmax(90px,1fr) 80px;}
-.catalog-room .poster-grid {grid-template-columns:repeat(5,minmax(0,1fr));}
+
 .filter-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));}
 .advanced-filters {grid-column:1/-1;}
 .advanced-filters summary {cursor:pointer;min-height:44px;display:flex;align-items:center;}
@@ -640,12 +640,12 @@ input::file-selector-button {background:var(--surface-2);color:var(--bone);borde
   .archive-sidebar {width:80px;padding:16px 8px;}
   .archive-sidebar .archive-brand > span:last-child,.archive-nav-link > span {display:none;}
   .archive-nav-link {justify-content:center;padding:12px;}
-  .catalog-room .poster-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+
 }
 @media(max-width:650px) {
   .journal-dock {inset:auto 8px 8px;border:1px solid var(--line);border-radius:20px;}
   .journal-dock a:nth-child(3) {background:var(--brand-red);color:white;border-radius:14px;}
-  .catalog-room .poster-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+
   .glass-panel,.settings-room > section,.stats-breakdown {padding:16px;backdrop-filter:none;}
   .page-stack h1,.form-page h1,.journal-head h1,.collection-cover h1 {font-size:clamp(2.25rem,8vw,2.5rem);}
 }
@@ -788,7 +788,7 @@ html[data-theme] :is(.journal-tabs a,.journal-tabs button,.archive-view-switch b
   .archive-avatar {font-size:1rem;}
   .archive-search {padding-inline:8px;gap:4px;}
   .archive-search > .archive-icon {display:none;}
-  .journal .archive-titles--grid,.catalog-room .poster-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .journal .archive-titles--grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
   :is(.catalog-room,.search-palette) .poster-grid:has(.entry-editor) {grid-template-columns:minmax(0,1fr);}
   :is(.catalog-room,.search-palette) .poster-grid .entry-editor {grid-template-columns:minmax(80px,32%) minmax(0,1fr);gap:12px;align-items:center;}
   .poster-grid .entry-editor .button {width:100%;padding:8px 3px;font-size:.86rem;}
@@ -921,4 +921,26 @@ details[open] > summary { color: var(--accent); }
 }
 @media (hover:hover) {
   .spotlight-controls button:hover,.journal-menu a:hover { color: var(--accent); border-color: var(--accent); }
+}
+
+/* Size search cards by their controls, including inside the quick-search dialog. */
+.search-results .entry-editor .button { width: 100%; justify-content: center; }
+.search-results .glass-select > span:first-child {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: normal;
+  text-overflow: clip;
+}
+.search-results .glass-select > span:last-child { flex-shrink: 0; }
+@media (min-width:701px) {
+  .poster-grid.search-results {
+    grid-template-columns: repeat(auto-fill,minmax(min(100%,12.5rem),1fr));
+    align-items: stretch;
+    gap: 16px;
+  }
+  .search-results .entry-editor { grid-template-rows: 1fr auto; gap: 12px; }
+  .search-results .poster { align-self: start; }
+  .search-results .entry-editor .button,
+  .search-results .glass-select { padding-inline: 10px; font-size: .9375rem; }
+  .search-results .glass-select { gap: 6px; }
 }
