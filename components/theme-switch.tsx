@@ -5,7 +5,9 @@ import { Sun, Moon } from 'lucide-react';
 export function ThemeSwitch() {
   function toggle() {
     const update = () => {
-      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      const current = document.documentElement.dataset.theme;
+      const light = current === 'light' || (current === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+      const next = light ? 'dark' : 'light';
       document.documentElement.dataset.theme = next;
       document.cookie = 'biblibox_theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
     };

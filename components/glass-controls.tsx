@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, isValidElement, type ReactNode, useId, useState } from 'react';
+import { Children, isValidElement, type ReactNode, useId, useState, useCallback } from 'react';
 import * as Select from '@radix-ui/react-select';
 import * as Checkbox from '@radix-ui/react-checkbox';
 import * as Switch from '@radix-ui/react-switch';
@@ -14,13 +14,18 @@ function optionsFrom(children: ReactNode): OptionProps[] {
   });
 }
 
-export function GlassSelect({ children, name, defaultValue = '', value, onValueChange, label, disabled }: {
+export function GlassSelect({ children, name, defaultValue, value, onValueChange, label, disabled }: {
   children: ReactNode; name?: string; defaultValue?: string; value?: string;
   onValueChange?: (value: string) => void; label: string; disabled?: boolean;
 }) {
   const [selected, setSelected] = useState(defaultValue);
-  const current = value ?? selected;
+  const [container, setContainer] = useState<HTMLDialogElement | null>(null);
+
+  const bindTrigger = useCallback((element: HTMLButtonElement | null) => {
+    setContainer(element?.closest("dialog") ?? null);
+  }, []);
   const options = optionsFrom(children);
+  const current = value ?? selected ?? String(options[0]?.value ?? '');
   const empty = '__biblibox_empty__';
   return <Select.Root value={current || empty} disabled={disabled} onValueChange={next => {
     const decoded = next === empty ? '' : next;
@@ -28,10 +33,10 @@ export function GlassSelect({ children, name, defaultValue = '', value, onValueC
     onValueChange?.(decoded);
   }}>
     {name && <input type="hidden" name={name} value={current} />}
-    <Select.Trigger className="glass-select" aria-label={label}>
+    <Select.Trigger ref={bindTrigger} className="glass-select" aria-label={label}>
       <Select.Value /><Select.Icon><ChevronDown size={16} /></Select.Icon>
     </Select.Trigger>
-    <Select.Portal><Select.Content className="glass-options" position="popper" sideOffset={6}>
+    <Select.Portal container={container}><Select.Content className="glass-options" position="popper" sideOffset={6}>
       <Select.Viewport>{options.map(option => <Select.Item className="glass-option"
         key={String(option.value)} value={String(option.value) || empty} disabled={option.disabled}>
         <Select.ItemText>{option.children}</Select.ItemText>

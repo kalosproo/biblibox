@@ -5,7 +5,7 @@ import { SearchPalette } from './search-palette';
 import { ThemeSwitch } from './theme-switch';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { brand } from '@/lib/brand';
 
 const icons = { home: House, library: Library, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartColumn, settings: Settings, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
@@ -18,6 +18,10 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
 }) {
   const more = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const params = useSearchParams();
+  const status = params.get("status");
+  const active = pathname !== "/library" ? pathname : params.get("favorite") === "1" ? "/library?favorite=1" :
+    status === "planned" || status === "completed" ? "/library?status=" + status : pathname;
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -47,24 +51,24 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
       <nav aria-label="Watch archive">
         {sidebar.map(([name, href, icon], index) => <Link key={name} href={href}
           title={name} className={`archive-nav-link${index === 4 ? ' nav-separator' : ''}`}
-          aria-current={index < 4 && href === pathname ? 'page' : undefined}>
+          aria-current={href === active ? 'page' : undefined}>
           <ArchiveIcon name={icon} /><span>{name}</span>
         </Link>)}
       </nav>
     </aside>
     <nav className="journal-dock" aria-label="Primary navigation">
-      {sidebar.slice(0,4).map(([name,href,icon])=><Link key={name} href={href} aria-current={pathname===href?'page':undefined}><ArchiveIcon name={icon}/><span>{name}</span></Link>)}
+      {sidebar.slice(0,4).map(([name,href,icon])=><Link key={name} href={href} aria-current={active===href?'page':undefined}><ArchiveIcon name={icon}/><span>{name}</span></Link>)}
       <button type="button" aria-haspopup="dialog" onClick={()=>more.current?.showModal()}><ArchiveIcon name="list"/><span>More</span></button>
     </nav>
     <dialog ref={more} className="journal-menu" aria-label="More destinations">
       <div className="form-links"><h2>More</h2><button type="button" className="button secondary" onClick={()=>more.current?.close()}>Close</button></div>
-      {sidebar.slice(4).map(([name,href,icon])=><Link key={name} href={href} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
+      {sidebar.slice(4).map(([name,href,icon])=><Link key={name} href={href} aria-current={active === href ? "page" : undefined} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
     </dialog>
     <div className="archive-workspace">{!preview && <SearchPalette />}
       <header className="archive-toolbar">
         <form action={preview ? '/' : '/library'} role="search" className="archive-search">
           <ArchiveIcon name="search" />
-          <input ref={field} type="search" name="q" maxLength={100} placeholder="Search movies, anime, series…" aria-label="Search movies, anime and series" defaultValue={query} />
+          <input ref={field} type="search" name="q" maxLength={100} placeholder={preview ? "Search catalogue" : "Search library"} aria-label={preview ? "Search movies, anime and series" : "Search saved titles"} defaultValue={query} />
           {preview && type && <input type="hidden" name="type" value={type} />}
           <button type="submit" aria-label="Search"><kbd>Ctrl K</kbd><span>Search</span></button>
         </form>

@@ -21,7 +21,7 @@ export default async function Discover() {
     {heading:'Trending this week',request:discoverTitles()},
     ...(seed?[{heading:'Because you finished '+seed.title.name,request:discoverTitles(seed.title)}]:[])
   ].map(async shelf=>({heading:shelf.heading,titles:await shelf.request.catch(()=>null)})));
-  return <section className="container-width page-stack"><h1>Discover</h1>{preferred.length>0 && <PosterRail heading="From your watchlist, by favourite genres">{preferred.map(e=><Poster key={e.id} title={e.title}/>)}</PosterRail>}{shelves.map(s=>{
+  return <section className="container-width page-stack"><h1>Discover</h1><p>{seed ? "Recommendations draw on your highest-rated completed TMDB title and the genres you finish most." : "Explore trending titles this week. Log a completed title to personalize your suggestions."}</p>{preferred.length>0 && <PosterRail heading="From your watchlist, by favourite genres">{preferred.map(e=><Poster key={e.id} title={e.title}/>)}</PosterRail>}{shelves.map(s=>{
     const visible=s.titles?.filter(t=>!seen.has(titleHref(t)));
     return visible?.length ? <PosterRail key={s.heading} heading={s.heading}>{visible.map(t=><Poster key={titleHref(t)} title={t}/>)}</PosterRail> :
     <section key={s.heading}><h2>{s.heading}</h2><p>{visible?'No unwatched suggestions in this group.':'Discovery is temporarily unavailable.'}</p></section>;

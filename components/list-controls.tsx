@@ -35,7 +35,7 @@ export function ListMembership({ entry, list, choices }: { entry?: string; list?
     <form action={action} className="form-stack">
       {entry && <input type="hidden" name="entry" value={entry} />}
       {list && <input type="hidden" name="list" value={list} />}
-      <label>{entry ? 'Choose a shelf' : 'Choose a title'}<GlassSelect label="{entry ? 'Choose a shelf' : 'Choose a title'}" name={entry ? 'list' : 'entry'}>{choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</GlassSelect></label>
+      <label>{entry ? 'Choose a shelf' : 'Choose a title'}<GlassSelect label={entry ? 'Choose a shelf' : 'Choose a title'} name={entry ? 'list' : 'entry'}>{choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</GlassSelect></label>
       <button className="button" name="operation" value="add" disabled={pending}>Add to shelf</button>
       {result && <p role="status">{result.message}</p>}
     </form>
@@ -68,9 +68,9 @@ export function ListOrder({ id, items }: { id: string; items: Item[] }) {
           onDragEnd={() => { dragged.current = ''; }}>
           <Poster title={item.title} />
           {editing && <div className="collection-actions">
-            <button className="button secondary" disabled={pending || index === 0} onClick={() => update('reorder', item.id, items[index - 1]?.id)} aria-label={`Move ${item.title.name} earlier`} title="Move earlier">←</button>
-            <button className="button secondary" disabled={pending || index === items.length - 1} onClick={() => update('reorder', item.id, items[index + 2]?.id)} aria-label={`Move ${item.title.name} later`} title="Move later">→</button>
-            <button className="button secondary" disabled={pending} onClick={() => update('remove', item.id)} aria-label={`Remove ${item.title.name}`} title="Remove from shelf">×</button>
+            <button className="button secondary" disabled={pending || index === 0} onClick={() => update('reorder', item.id, items[index - 1]?.id)} aria-label={`Move ${item.title.name} earlier`} title="Move earlier">Earlier</button>
+            <button className="button secondary" disabled={pending || index === items.length - 1} onClick={() => update('reorder', item.id, items[index + 2]?.id)} aria-label={`Move ${item.title.name} later`} title="Move later">Later</button>
+            <button className="button secondary" disabled={pending} onClick={() => update('remove', item.id)} aria-label={`Remove ${item.title.name}`} title="Remove from shelf">Remove</button>
           </div>}
         </li>)}
       </ol>}

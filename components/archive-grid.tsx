@@ -28,16 +28,19 @@ const labels: Record<string, string> = { planned: 'Watchlist', watching: 'Watchi
 export function ArchiveGrid({ items, preview, initialType }: { items: ArchiveItem[]; preview: boolean; initialType: string }) {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('recent');
-  const [view, setView] = useState<'grid' | 'list'>('list');
-  const visible = items.filter(item => (!initialType || item.title.media_type === initialType) && (filter === 'all' || (filter === 'favorite' ? item.favorite : item.status === filter)));
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [genre, setGenre] = useState('');
+  const genres = [...new Set(items.filter(item => !initialType || item.title.media_type === initialType).flatMap(item => item.genre ? [item.genre] : []))].sort();
+  const visible = items.filter(item => (!genre || genre === item.genre) && (!initialType || item.title.media_type === initialType) && (filter === 'all' || (filter === 'favorite' ? item.favorite : item.status === filter)));
   if (sort === 'name') visible.sort((a, b) => a.title.name.localeCompare(b.title.name));
   if (sort === 'year') visible.sort((a, b) => (b.title.release_date || '').localeCompare(a.title.release_date || ''));
   if (sort === 'rating') visible.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
   return <section id="archive" className="archive-collection" aria-label={preview ? 'Sample shelf' : 'Your collection'}>
     <div className="archive-controls">
-      <h2>{preview ? 'Sample catalogue' : 'My Library'}</h2>
+      <h2>{preview ? 'Sample catalogue' : 'Recently added'}</h2>
       <div className="archive-filters">
+        {genres.length > 1 && <select aria-label="Filter by genre" value={genre} onChange={event => setGenre(event.target.value)}><option value="">All genres</option>{genres.map(name => <option key={name}>{name}</option>)}</select>}
         <select aria-label="Sort titles" value={sort} onChange={event => setSort(event.target.value)}>
           <option value="recent">{preview ? 'Catalogue order' : 'Recently added'}</option><option value="name">Title</option>
           <option value="year">Release year</option>{!preview && <option value="rating">Rating</option>}

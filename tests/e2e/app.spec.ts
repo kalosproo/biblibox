@@ -114,12 +114,13 @@ test('a guest can find Eega by name with trailing whitespace', async ({ page }) 
 });
 
 test('theme selection persists across public pages and reload', async ({page})=>{
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await page.getByRole('button',{name:'Switch light or dark theme'}).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto('/signup');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
 
 test('mobile navigation opens, closes with Escape and preserves keyboard focus',async({page})=>{
@@ -130,4 +131,19 @@ test('mobile navigation opens, closes with Escape and preserves keyboard focus',
   await expect(page.getByRole('dialog',{name:'More destinations'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(more).toBeFocused();
+});
+
+test('browse featured titles and narrow the poster grid by genre', async ({ page }) => {
+  await page.goto('/');
+  const featured = page.locator('.journal-spotlight');
+  await expect(featured.getByRole('heading', { name: 'Dune: Part Two' })).toBeVisible();
+  await featured.getByRole('button', { name: 'Next featured title' }).click();
+  await expect(featured.getByRole('link', { name: 'View title' })).toHaveAttribute('href', '/title/movie/157336');
+  await featured.getByRole('button', { name: 'Previous featured title' }).click();
+  await expect(featured.getByRole('heading', { name: 'Dune: Part Two' })).toBeVisible();
+  const shelf = page.getByRole('region', { name: 'Sample shelf' });
+  await shelf.getByLabel('Filter by genre').selectOption('Crime');
+  await expect(shelf.getByRole('link')).toHaveCount(2);
+  await shelf.getByLabel('Filter by genre').selectOption('');
+  await expect(shelf.getByRole('link', { name: /Interstellar/ })).toBeVisible();
 });

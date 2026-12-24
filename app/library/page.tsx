@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { z } from 'zod';
 import { Poster } from '@/components/poster';
 import { titleHref } from '@/lib/artwork';
-import { loadEntries, statuses, types } from '@/lib/entries';
+import { loadJournalIndex, statuses, types } from '@/lib/entries';
 import { ArchiveShell } from '@/components/archive-shell';
 import PublicLibrary from '@/app/(marketing)/page';
 import { requireProfile, serverClient } from '@/lib/supabase/server';
@@ -27,7 +27,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   if (!claims?.data?.claims.sub) return <PublicLibrary searchParams={searchParams} />;
   const { db, userId, profile } = await requireProfile();
   const options = filters.parse(await searchParams);
-  const entries = await loadEntries(db, userId);
+  const entries = await loadJournalIndex(db, userId);
   const genres = [...new Set(entries.flatMap(({ title }) => title.genres))].sort();
   const years = [...new Set(entries.flatMap(({ title }) => title.release_date ? [title.release_date.slice(0, 4)] : []))].sort().reverse();
   const visible = entries.filter(({ title, type_override, status, rating, is_favorite }) =>
@@ -58,7 +58,14 @@ export default async function Library({ searchParams }: { searchParams: Promise<
     <ArchiveShell profileName={profile.display_name ?? profile.username}>
       <section className="container-width page-stack catalog-room">
       <header className="catalog-cover"><h1>{options.favorite ? 'Favorites' : 'Library'}</h1><p>{visible.length} {visible.length === 1 ? 'title' : 'titles'} in this view</p></header>
-      {entries.length > 0 && <form className="form-stack glass-controls">
+      <nav className="journal-tabs" aria-label="Active filters">
+        {Object.entries(options).filter(([key,value]) => value && !["page","sort","view"].includes(key)).map(([key,value]) => {
+          const params = new URLSearchParams(pageHref(1).split("?")[1]);
+          params.delete(key);
+          return <Link key={key} href={"/library?" + params} aria-label={"Remove " + key + " filter"}>{key === "favorite" ? "Favorites" : String(value)} ×</Link>;
+        })}
+      </nav>
+      {entries.length > 0 && <form key={pageHref(1)} className="form-stack glass-controls">
         <div className="filter-grid">
           <label>Search library<input name="q" type="search" defaultValue={options.q} maxLength={100} /></label>
           <label>Type<GlassSelect label="Type" name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type}>{type}</option>)}</GlassSelect></label>

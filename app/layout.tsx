@@ -23,8 +23,9 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   await connection();
+  const preference = (await cookies()).get('biblibox_theme')?.value;
   return (
-    <html lang="en" data-theme={(await cookies()).get('biblibox_theme')?.value==='light'?'light':'dark'}>
+    <html lang="en" data-theme={preference === 'light' || preference === 'dark' ? preference : 'system'}>
       <body>
         <ServiceWorker /><AmbientMotion />
         <a className="sr-only focus:not-sr-only" href="#main-content">Skip to content</a>

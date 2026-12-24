@@ -18,9 +18,9 @@ export function Stat({ value, label }: { value: number; label: string }) {
 }
 
 export function CalendarDay({ date, count }: { date: string; count: number }) {
-  const label = date + ' · ' + count + ' completed';
+  const label = new Date(date + 'T00:00:00Z').toLocaleDateString('en', { dateStyle: 'medium', timeZone: 'UTC' }) + ' · ' + count + ' completed';
   return <Tooltip.Provider delayDuration={150}><Tooltip.Root>
-    <Tooltip.Trigger asChild><time tabIndex={0} dateTime={date} aria-label={label} data-active={count > 0} /></Tooltip.Trigger>
+    <Tooltip.Trigger asChild><time tabIndex={count ? 0 : -1} dateTime={date} aria-label={label} data-active={count > 0} /></Tooltip.Trigger>
     <Tooltip.Portal><Tooltip.Content className="glass-tooltip" sideOffset={6}>{label}<Tooltip.Arrow /></Tooltip.Content></Tooltip.Portal>
   </Tooltip.Root></Tooltip.Provider>;
 }
