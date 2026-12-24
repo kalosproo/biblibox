@@ -11,6 +11,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
+import './cinema.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },

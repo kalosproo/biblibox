@@ -9,7 +9,7 @@ import { addEntry, editEntry, type Result } from '@/app/entry-actions';
 import { statuses, types, type Entry } from '@/lib/entries';
 import type { Title, TitleSummary } from '@/lib/providers/types';
 
-const statusLabel:Record<string,string>={planned:'Plan to watch',watching:'Watching',completed:'Completed',paused:'On hold',dropped:'Dropped'};
+import { statusLabel } from '@/lib/journal-labels';
 
 function Feedback({ result }: { result: Result | null }) {
   return result && <p className="feedback-panel" role={result.ok?"status":"alert"}>{result.message}</p>;

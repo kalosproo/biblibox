@@ -166,3 +166,45 @@ test('narrow guest controls and dialog stay readable with reduced motion', async
   await menu.getByRole('button', { name: 'Close' }).click();
   await expect(menu).toBeHidden();
 });
+
+test('journal artwork yields to compact navigation without hiding actions', async ({ page }) => {
+  await page.goto('/');
+  const hero = page.locator('.journal-spotlight');
+  for (const width of [320, 390, 560, 561, 650, 651, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(hero.getByRole('link', { name: 'Log a title' })).toBeVisible();
+    await expect(hero.getByRole('button', { name: 'Next featured title' })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: width <= 650 ? 'Primary navigation' : 'Watch archive' });
+    await expect(nav.getByRole('link', { name: 'Library', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+    expect(await hero.evaluate(el => el.scrollWidth - el.clientWidth), String(width)).toBeLessThanOrEqual(1);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await hero.getByRole('button', { name: 'Next featured title' }).click();
+  await expect(hero.getByRole('heading', { name: 'Interstellar' })).toBeVisible();
+  await expect(hero.locator('.feature-caption')).toHaveCSS('animation-name', 'none');
+  await page.goto('/login');
+  await expect(page.locator('.bound-volume')).toHaveCSS('animation-name', 'none');
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.locator('.book-stage')).toBeHidden();
+  const password = page.getByLabel('Password', { exact: true });
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide password' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+});
+
+test('capture public journal layouts for visual review', async ({ page }, info) => {
+  test.skip(!process.env.JOURNAL_SNAPSHOTS, 'Optional local design review');
+  test.setTimeout(90000);
+  for (const [route, label] of [['/', 'journal'], ['/login', 'login']]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [390, 1024, 1440]) {
+      await page.setViewportSize({width, height: 820});
+      await page.screenshot({ path: info.outputPath(label + '-' + width + '.png'), animations: 'disabled' });
+    }
+  }
+});

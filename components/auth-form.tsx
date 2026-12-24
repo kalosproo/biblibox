@@ -1,7 +1,9 @@
+import { PasswordField } from './password-field';
 import { SubmitButton } from './submit-button';
 import Link from 'next/link';
 import { authenticate } from '@/app/(auth)/actions';
 import { GoogleSignIn } from './google-sign-in';
+import { JournalCover } from './journal-cover';
 
 const messages: Record<string, string> = {
   invalid: 'Check your details and try again.',
@@ -19,17 +21,18 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
   const social = mode === 'signup' || mode === 'login';
 
   return (
+    <div className="journal-access">
+    <JournalCover />
     <section className="form-page auth-glass">
-
       <h1>{titles[mode]}</h1>
       <p className="auth-intro">{mode === 'login' ? 'Sign in to open your journal, update your watchlist and revisit your shelves.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
             {mode === 'signup' && !notice && <p>After signing up, check your inbox and spam folder for your confirmation link.</p>}
       {notice && messages[notice] && <p className="feedback-panel" role={['sent','confirm-email'].includes(notice) ? 'status' : 'alert'}>{messages[notice]}</p>}
-      {social && <GoogleSignIn />}
+      {social && <><GoogleSignIn /><div className="email-divider">or use email</div></>}
       <form action={authenticate} className="form-stack">
         <input type="hidden" name="mode" value={mode} />
         {mode !== 'update' && <label>Email<input type="email" name="email" autoComplete="email" required /></label>}
-        {mode !== 'recover' && <label>Password<input type="password" name="password" minLength={8} maxLength={128} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /></label>}
+        {mode !== 'recover' && <PasswordField creating={mode !== 'login'} />}
         <SubmitButton label={buttons[mode]} pendingLabel={{login:"Signing in…",signup:"Creating account…",recover:"Requesting link…",update:"Saving password…"}[mode]}/>
       </form>
       <nav className="form-links" aria-label="Account options">
@@ -37,5 +40,6 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
         {mode === 'login' && <><Link href="/signup">Create an account</Link><Link href="/reset-password">Forgot password?</Link></>}
       </nav>
     </section>
+    </div>
   );
 }

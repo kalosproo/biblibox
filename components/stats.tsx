@@ -1,3 +1,4 @@
+import { languageName } from '@/lib/journal-labels';
 import { GlassPanel } from './glass-panel';
 import type { collectionStats } from '@/lib/stats';
 
@@ -13,10 +14,7 @@ export function Stats({ data }: { data: ReturnType<typeof collectionStats> }) {
     <p className="credits">{data.count} titles · {data.hours} hours watched (estimated from available runtimes)</p>
     <div className="stats-grid">
       <Breakdown title="Completed by type" values={data.watchedTypes} />
-      <Breakdown title="Most-watched original languages" values={data.languages.map(([code, count]) => {
-        try { return [new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code, count]; }
-        catch { return [code, count]; }
-      })} />
+      <Breakdown title="Most-watched original languages" values={data.languages.map(([code, count]) => [languageName(code), count])} />
       <Breakdown title="Annual completions" values={data.years} />
       <Breakdown title="By media type" values={data.types} />
       <Breakdown title="By watch status" values={data.statuses} />

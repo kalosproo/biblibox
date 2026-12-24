@@ -1,3 +1,4 @@
+import { languageName } from '@/lib/journal-labels';
 import { requireProfile } from '@/lib/supabase/server';
 import { loadEntries } from '@/lib/entries';
 import { collectionStats } from '@/lib/stats';
@@ -21,7 +22,7 @@ export default async function Wrapped({searchParams}:{searchParams:Promise<{year
     <form><label>Recap year <select defaultValue={year} name="year">{years.map(y=><option key={y}>{y}</option>)}</select></label> <button className="button">View recap</button></form>
     {watched.length ? <><section className="recap-slide"><h2>Your {year} in film and television</h2><strong>{watched.length} completed</strong><p>{stats.hours} estimated hours for these titles, including logged rewatches.</p></section>
     <section className="recap-slide"><h2>Your highest ratings</h2>{best.length ? <ol>{best.map(e=><li key={e.id}>{e.title.name} · {e.rating}/10</li>)}</ol> : <p>Rate a finished title to include it here.</p>}</section>
-    <section className="recap-slide"><h2>Your watching patterns</h2><p>{personality} · {stats.genres.length} genres and {rewatches} logged rewatches among these titles.</p>{stats.genres[0] && <strong>{stats.genres[0][0]}</strong>}{stats.languages[0] && <p>Most-watched original language · {stats.languages[0][0]}</p>}{month && <p>Most active month: {month[0]} · {month[1]} completed</p>}</section></> : <p>No titles have a completion date in {year}.</p>}
+    <section className="recap-slide"><h2>Your watching patterns</h2><p>{personality} · {stats.genres.length} genres and {rewatches} logged rewatches among these titles.</p>{stats.genres[0] && <strong>{stats.genres[0][0]}</strong>}{stats.languages[0] && <p>Most-watched original language · {languageName(stats.languages[0][0])}</p>}{month && <p>Most active month: {month[0]} · {month[1]} completed</p>}</section></> : <p>No titles have a completion date in {year}.</p>}
     {watched.length>0 && <RecapImage year={year} lines={[watched.length+' completed titles',stats.hours+' estimated hours',...(best[0]?['Highest rated: '+best[0].title.name]:[]),...(stats.genres[0]?['Favourite genre: '+stats.genres[0][0]]:[])]}/>}
     <Link href="/insights">Back to Insights</Link></section>;
 }
