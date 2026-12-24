@@ -854,3 +854,4 @@ html[data-theme] :is(.journal-tabs a,.journal-tabs button,.archive-view-switch b
   .journal-spotlight,.journal .journal-pane,.catalog-room,.auth-glass {animation:surface-in 240ms ease-out;}
 }
 html[data-theme] .collection-actions .button {width:auto;flex:1 1 70px;padding:8px;min-height:44px;border-radius:10px;font-size:.875rem;}
+html[data-theme] .archive-shell .archive-search kbd {color:var(--bone);background:var(--surface);}
