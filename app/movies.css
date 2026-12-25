@@ -206,3 +206,93 @@ html[data-theme] body .auth-glass .account-tabs a[aria-current] {background:#d4d
 }
 
 .projector {filter:grayscale(.95) brightness(.8) drop-shadow(0 20px 24px #0007)}
+
+/* Signed-in forms and sheets share one focus ring and one control rhythm. */
+html[data-theme] body .studio-search:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px #ffffff12}
+html[data-theme] body .studio-search input:focus-visible {outline:none}
+html[data-theme] body .form-links a.button {text-decoration:none}
+html[data-theme] body .button svg,.sheet-close svg,.journal-menu a svg {flex:none;stroke-width:1.85}
+html[data-theme] body :is(.sheet-close,.lookup-sheet header button,.guest-guide header button) {
+ display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;
+ color:var(--bone);background:#ffffff09;border:1px solid var(--line);
+}
+html[data-theme] body dialog[open] {overflow:auto;scroll-padding-block:16px}
+html[data-theme] body dialog :is(.form-links,header) h2 {font-size:1.23rem;line-height:1.3;letter-spacing:-.035em;margin:0}
+html[data-theme] body .journal-menu a {gap:14px;min-height:50px;font-size:.93rem;font-weight:500}
+.journal-menu a svg:last-child {margin-left:auto;color:var(--muted)}
+.journal-menu a:nth-last-child(4),.journal-menu a:last-child {margin-top:8px}
+html[data-theme] body .lookup-sheet section > a {
+ display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;min-height:44px;
+ text-decoration:none;font-weight:600;font-size:.9rem;border-radius:12px;background:#ffffff08;
+}
+html[data-theme] body .search-palette > .entry-editor {background:none;padding:0;border:0;box-shadow:none;gap:14px}
+html[data-theme] body .search-palette .search-controls {background:none;border:none;padding:0;box-shadow:none;backdrop-filter:none}
+.search-palette .search-results:empty,.catalog-room .search-results:empty,.journal-tabs:empty {display:none}
+html[data-theme] body .glass-select {gap:8px;padding-inline:13px;line-height:1.35}
+.glass-select > span:last-child {display:inline-flex;flex:none;align-items:center}
+html[data-theme] body .glass-options,.glass-tooltip {background:#212123f7;backdrop-filter:blur(18px);box-shadow:0 16px 44px #0007;border:1px solid #ffffff26}
+.glass-option {padding:10px 12px;font-size:.89rem;overflow-wrap:anywhere}
+.glass-option svg {flex:none}
+.glass-option[data-state=checked] {font-weight:600}
+.glass-tooltip {max-width:calc(100vw - 24px);font-size:.82rem}
+.glass-tooltip svg {fill:#272729}
+.glass-check-row {gap:10px}
+.glass-check-row label {display:flex;align-items:center;min-height:44px;flex:1}
+.glass-check-row :is(.glass-checkbox,.glass-switch) {position:relative;flex:none}
+.glass-check-row :is(.glass-checkbox,.glass-switch)::before {content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+html[data-theme] body .form-stack .glass-check-row label {display:flex}
+html[data-theme] body .profile-fields input[type=file] {padding:6px;font-size:.82rem}
+input[type=file]::file-selector-button {padding:10px 14px;border-radius:9px;background:#ffffff10;color:var(--bone);border:1px solid var(--line);margin-right:12px;cursor:pointer}
+html[data-theme] body .settings-room nav a {justify-content:center;min-height:44px}
+.settings-room :is(section,form)[id] {scroll-margin-top:12px}
+.settings-room #account-actions {justify-self:start}
+html[data-theme] body .settings-room .form-links {display:flex;flex-wrap:wrap;gap:10px}
+html[data-theme] body .settings-room .form-links .button {justify-content:center;flex:1 1 145px}
+.settings-room .profile-fields .glass-check-row + small {margin-top:-10px}
+html[data-theme] body .archive-workspace .membership-form {max-width:600px;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-block:16px}
+.membership-form > p {grid-column:1/-1}
+html[data-theme] body .catalog-room .library-filters {gap:14px;padding:20px}
+.library-filters .filter-grid {gap:14px}
+.library-filters .advanced-filters summary {padding-top:6px}
+.library-filters .form-links {gap:10px}
+html[data-theme] body .library-filters .form-links .button {justify-content:center}
+html[data-theme] body .catalog-room .search-controls {grid-template-columns:minmax(0,2fr) minmax(175px,1fr);padding:20px}
+html[data-theme] body .saved-query input {min-width:0;width:100%}
+html[data-theme] body .entry-editor .glass-select > span:first-child {white-space:normal;overflow-wrap:anywhere}
+.catalog-room .search-results .entry-editor {min-width:0}
+html[data-theme] body .search-results .entry-editor .button {font-size:.87rem;line-height:1.35;min-height:46px;padding-inline:6px}
+@media(max-width:700px) {
+ html[data-theme] body .archive-workspace .membership-form,html[data-theme] body .catalog-room .search-controls {grid-template-columns:minmax(0,1fr)}
+ html[data-theme] body .catalog-room :is(.search-controls,.library-filters) {gap:10px;padding:14px;border-radius:18px}
+ .library-filters .filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .library-filters .saved-query {grid-column:1/-1}
+ html[data-theme] body .catalog-room .library-filters .glass-select {font-size:.83rem;gap:4px;padding-inline:9px}
+ .library-filters .glass-select > span:first-child {white-space:normal}
+ .library-filters .advanced-filters[open] > div {gap:10px}
+ .library-filters .form-links {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ html[data-theme] body .library-filters .form-links .button {padding-inline:6px;font-size:.84rem;gap:5px}
+ html[data-theme] body .catalog-room .search-controls input[type=search],html[data-theme] body .library-filters input[type=search] {font-size:16px}
+ html[data-theme] body .settings-room > nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ html[data-theme] body .settings-room > nav a {padding-inline:4px;gap:5px;font-size:.78rem}
+ .settings-room > nav a svg {display:block;flex:none;width:15px}
+ .identity-card {display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;padding-bottom:14px;margin-bottom:16px}
+ .identity-card > :first-child {grid-row:1/3}
+ .identity-card > :last-child {grid-column:2}
+ .settings-room .form-stack {gap:14px}
+ html[data-theme] body .settings-room .form-links .button {flex-basis:100%}
+ .settings-room #account-actions {justify-self:stretch}
+ .settings-room #account-actions button {width:100%}
+ html[data-theme] body dialog:is(.lookup-sheet,.journal-menu,.search-palette) {max-height:calc(100dvh - 24px);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .lookup-sheet section {padding-bottom:0}
+ html[data-theme] body .search-palette {padding-inline:14px}
+ html[data-theme] body .search-results .entry-editor {padding:10px;gap:12px}
+ html[data-theme] body .search-results .entry-editor .glass-select {font-size:.84rem;padding-inline:8px;gap:4px}
+}
+@media(max-width:359px){
+ .settings-room > nav a svg {display:none}
+ html[data-theme] body .catalog-room .library-filters .glass-select {font-size:.77rem;padding-inline:6px}
+ html[data-theme] body .search-results .entry-editor .button {font-size:.78rem}
+}
+@media(hover:hover) {
+ .sheet-close:hover,.glass-check-row:hover .glass-checkbox,.glass-check-row:hover .glass-switch {border-color:var(--accent)}
+}

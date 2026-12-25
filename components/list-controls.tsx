@@ -32,7 +32,7 @@ export function ListMembership({ entry, list, choices }: { entry?: string; list?
   const [result, action, pending] = useActionState(changeList, null);
   if (!choices.length) return <p>{entry ? 'Create a shelf to add this title.' : 'No more titles to add.'}</p>;
   return (
-    <form action={action} className="form-stack">
+    <form action={action} className="form-stack membership-form">
       {entry && <input type="hidden" name="entry" value={entry} />}
       {list && <input type="hidden" name="list" value={list} />}
       <label>{entry ? 'Choose a shelf' : 'Choose a title'}<GlassSelect label={entry ? 'Choose a shelf' : 'Choose a title'} name={entry ? 'list' : 'entry'}>{choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</GlassSelect></label>

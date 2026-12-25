@@ -1,4 +1,5 @@
 'use client';
+import { Copy, Share2 } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
 
@@ -26,8 +27,8 @@ export function ShareButtons({ url, qr }: { url: string; qr: boolean }) {
   }
   return <div className="form-stack">
     <div className="form-links">
-      <button type="button" className="button secondary" onClick={copy}>Copy link</button>
-      {native && <button type="button" className="button secondary" onClick={share}>Share</button>}
+      <button type="button" className="button secondary" onClick={copy}><Copy size={16} aria-hidden />Copy link</button>
+      {native && <button type="button" className="button secondary" onClick={share}><Share2 size={16} aria-hidden />Share</button>}
     </div>
     <p role="status">{message}</p>
     <details><summary>{qr ? 'QR code and link' : 'Show link'}</summary>

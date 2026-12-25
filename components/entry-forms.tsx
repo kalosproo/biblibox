@@ -1,4 +1,5 @@
 'use client';
+import { Check } from 'lucide-react';
 import { GlassCheckbox } from '@/components/glass-controls';
 
 import { GlassSelect } from '@/components/glass-controls';
@@ -63,7 +64,7 @@ export function EditEntry({ entry, title }: { entry: Entry; title: Title }) {
         <GlassCheckbox label="Contains spoilers" name="has_spoilers" defaultChecked={entry.has_spoilers} />
         <GlassCheckbox label="Favourite" name="is_favorite" defaultChecked={entry.is_favorite} />
         <GlassCheckbox label="Private entry" name="is_private" defaultChecked={entry.is_private} />
-        <button name="operation" value="save" className="button" disabled={pending}>Save entry</button>
+        <button name="operation" value="save" className="button" disabled={pending}><Check aria-hidden size={17}/>Save entry</button>
       </form>
       <Feedback result={result} />
       <form action={remove}><input type="hidden" name="id" value={entry.id} /><button className="button secondary" name="operation" value="remove" disabled={removing}>Remove from collection</button></form>

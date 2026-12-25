@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Wordmark } from './wordmark';
-import { Ellipsis, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Compass, Ellipsis, UserRound, X } from 'lucide-react';
 
-const icons = { home: PanelsTopLeft, library: LibraryBig, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartNoAxesCombined, settings: Settings, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
+const icons = { home: PanelsTopLeft, library: LibraryBig, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartNoAxesCombined, settings: Settings, discover: Compass, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
 export function ArchiveIcon({ name }: { name: keyof typeof icons }) {
   const Icon = icons[name];
   return <Icon className="archive-icon" strokeWidth={1.9} aria-hidden="true" />;
@@ -73,7 +73,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     ['Favorites', '/library?favorite=1', 'heart'],
     ['Watchlist', '/library?status=planned', 'saved'],
     ['Completed', '/library?status=completed', 'check'],
-    ['Discover', '/discover', 'search'],
+    ['Discover', '/discover', 'discover'],
     ['Shelves', '/lists', 'library'],
     ['Wrapped', '/wrapped', 'movie'],
     ['Settings', '/settings', 'settings'],
@@ -114,7 +114,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         <Search size={19} aria-hidden />
       </button>
       {preview ? <Link className="studio-login" href="/login"><UserRound size={17} aria-hidden />Sign in</Link> :
-        <Link className="studio-profile" href="/settings" title="Profile and settings" aria-label="Profile and settings">
+        <Link className="studio-profile" aria-current={pathname.startsWith("/settings") ? "page" : undefined} href="/settings" title="Profile and settings" aria-label="Profile and settings">
           <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>
         </Link>}
     </header>
@@ -132,13 +132,13 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
           <button aria-label="Close search" onClick={() => mobileSearch.current?.close()}><X size={19} aria-hidden /></button>
         </header>
         {search(true)}
-        {!preview && !browse && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search the catalogue to log a title →</Link>}
+        {!preview && !browse && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search catalogue <ArrowUpRight size={17} aria-hidden /></Link>}
       </section>
     </dialog>
     <dialog ref={more} className="journal-menu" aria-label="More destinations"
       onClick={event => { if (event.target === more.current) more.current.close(); }}>
-      <div className="form-links"><h2>More</h2><button type="button" className="button secondary" onClick={()=>more.current?.close()}>Close</button></div>
-      {others.map(([name,href,icon])=><Link key={name} href={href} aria-current={active === href ? "page" : undefined} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}</Link>)}
+      <div className="form-links"><h2>More</h2><button type="button" className="sheet-close" aria-label="Close" onClick={()=>more.current?.close()}><X size={19} aria-hidden /></button></div>
+      {others.map(([name,href,icon])=><Link key={name} href={href} aria-current={active === href ? "page" : undefined} onClick={()=>more.current?.close()}><ArchiveIcon name={icon}/>{name}<ChevronRight size={16} aria-hidden /></Link>)}
     </dialog>
     <div className="archive-workspace">
       {!preview && <SearchPalette />}

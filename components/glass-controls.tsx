@@ -34,7 +34,7 @@ export function GlassSelect({ children, name, defaultValue, value, onValueChange
   }}>
     {name && <input type="hidden" name={name} value={current} />}
     <Select.Trigger ref={bindTrigger} className="glass-select" aria-label={label}>
-      <Select.Value /><Select.Icon><ChevronDown size={16} /></Select.Icon>
+      <Select.Value>{options.find(option => String(option.value) === current)?.children}</Select.Value><Select.Icon><ChevronDown size={16} /></Select.Icon>
     </Select.Trigger>
     <Select.Portal container={container}><Select.Content className="glass-options" position="popper" sideOffset={6}>
       <Select.Viewport>{options.map(option => <Select.Item className="glass-option"

@@ -1,7 +1,7 @@
 import { languageName, statusLabel, typeLabel } from '@/lib/journal-labels';
 import { GlassCheckbox } from '@/components/glass-controls';
 import { GlassSelect } from '@/components/glass-controls';
-import { Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Check, Plus, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { Poster } from '@/components/poster';
@@ -67,7 +67,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           return <Link key={key} href={"/library?" + params} aria-label={"Remove " + key + " filter"}>{key === "favorite" ? "Favorites" : key === "language" ? languageName(String(value)) : key === "type" ? typeLabel[String(value)] : key === "status" ? statusLabel[String(value)] : String(value)} ×</Link>;
         })}
       </nav>
-      {entries.length > 0 && <form key={pageHref(1)} className="form-stack glass-controls">
+      {entries.length > 0 && <form key={pageHref(1)} className="form-stack glass-controls library-filters">
         <div className="filter-grid">
           <label className="saved-query">Search library<span><Search size={17} aria-hidden /><input placeholder="Search saved titles" name="q" type="search" defaultValue={options.q} maxLength={100} /></span></label>
           <label>Type<GlassSelect label="Type" name="type" defaultValue={options.type}><option value="">All types</option>{types.map((type) => <option key={type} value={type}>{typeLabel[type]}</option>)}</GlassSelect></label>
@@ -80,7 +80,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <label>View<GlassSelect label="View" name="view" defaultValue={options.view}><option value="posters">Posters</option><option value="list">Compact list</option></GlassSelect></label>
           <GlassCheckbox label="Favorites only" name="favorite" value="1" defaultChecked={options.favorite === '1'} /></div></details>
         </div>
-        <div className="form-links"><button className="button">Apply filters</button><Link className="button secondary" href="/library">Clear</Link></div>
+        <div className="form-links"><button className="button"><Check size={17} aria-hidden />Apply filters</button><Link className="button secondary" href="/library"><RotateCcw size={15} aria-hidden />Clear</Link></div>
       </form>}
       {!entries.length ? <><p>Your collection is empty.</p><Link className="button" href="/search">Find a title</Link></> :
         !visible.length ? <div className="feedback-panel" role="status"><strong>No matches in your library.</strong><p>Try another filter or search the catalogue to add a title.</p><Link className="button secondary" href={"/search?q=" + encodeURIComponent(options.q)}>Search catalogue</Link></div> :
