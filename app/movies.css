@@ -61,3 +61,87 @@ html[data-theme] body .journal .movie-board .rail-heading h2 {
 }
 @media(max-width:500px){.movie-board .shelf .poster-rail {--cols:2.45}}
 @media(max-width:355px){.movie-board .shelf .poster-rail {--cols:2.1}}
+
+/* Catalogue glass and account access */
+html[data-theme] body:has(.browse-search) {background:radial-gradient(ellipse 42% 550px at 50% 130px,#292904,transparent),#070805}
+.archive-shell:has(.browse-search) .studio-bar {border:none;background:#08090582;gap:22px}
+.studio-bar .studio-nav {margin-right:auto}
+.studio-nav > [aria-current=page] {background:transparent;color:white}
+.browse-search {width:var(--frame);margin:18px auto 0}
+.browse-search .studio-search,.search-pills span {
+  background:#ffffff15;border:1px solid #ffffff1c;backdrop-filter:blur(22px);
+}
+.browse-search .studio-search {padding:0 18px;height:74px;border-radius:24px;gap:6px}
+.browse-search .studio-search:focus-within {border-color:#f5c518}
+.browse-search input {font:630 1.5rem var(--body-font);letter-spacing:-.045em}
+.browse-search .studio-search svg {width:24px;height:24px}
+.search-pills {display:flex;gap:10px;overflow-x:auto;padding:16px 0 3px}
+.search-pills span {display:flex;align-items:center;border-radius:40px;font-weight:650;font-size:.88rem}
+.search-pills a {padding:12px 0 12px 18px;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.search-pills button {display:grid;place-items:center;color:#bbb;width:44px;height:44px}
+.movie-board .shelf:first-child .poster-rail {grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px}
+.movie-board .shelf:first-child .browse-art {aspect-ratio:16/9}
+.movie-board .shelf:first-child .rail-heading div,.movie-board h2::before {display:none}
+html[data-theme] body .journal .movie-board .rail-heading h2 {font-size:1.25rem;letter-spacing:-.035em}
+.movie-board .shelf:first-child .rail-heading {min-height:26px}
+.movie-board .browse-tile strong {margin:9px 0 2px;font-size:.92rem}
+.movie-board {padding-top:30px}
+@media(max-width:960px){.movie-board .shelf:first-child .poster-rail {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .movie-board .shelf:first-child .poster-rail {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
+ .movie-board {padding-top:20px}
+ .archive-shell:has(.browse-search) .studio-bar {gap:8px}
+}
+@media(max-width:1040px){
+ .browse-search .studio-search {display:none}
+ .browse-search {margin-top:0}
+ .archive-shell:has(.browse-search) .studio-bar {flex-wrap:wrap;position:relative;padding-bottom:0}
+ .archive-shell:has(.browse-search) .mobile-search {order:5;width:100%;height:54px;border-radius:18px;display:flex;gap:12px;color:#c7c7c3;padding:0 16px;font-weight:600;background:#ffffff12}
+ .archive-shell:has(.browse-search) .mobile-search::after {content:"Movies, shows, anime"}
+}
+html[data-theme] body:has(.journal-access) {background:radial-gradient(ellipse at 50% 25%,#3a171b66,transparent 52%),#060607}
+body:has(.journal-access) .site-header {display:none}
+.journal-access {width:min(404px,100% - 28px);min-height:95svh;padding:24px 0;grid-template-columns:minmax(0,1fr)}
+html[data-theme] body .journal-access .auth-glass {
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:center;padding:24px clamp(16px,5vw,30px) 18px;
+ background:linear-gradient(transparent 0,#111113 155px),radial-gradient(ellipse 55% 165px at 50% 0,#280a0b,transparent),linear-gradient(120deg,#bf1018,#902222);
+ box-shadow:0 28px 88px #0008,inset 0 1px #ffffff14;border:1px solid #ffffff18;border-radius:26px;
+}
+.close-access {position:absolute;top:9px;right:9px;display:grid;place-items:center;background:#0006;width:40px;height:40px;border-radius:50%}
+.access-brand {font:850 1rem/1 var(--body-font);letter-spacing:-.065em;margin-bottom:7px}
+.access-brand b {display:block;font-size:3.7rem;line-height:.98}
+html[data-theme] body .journal-access .auth-glass h1 {font:750 1.35rem/1.15 var(--body-font);letter-spacing:-.04em;margin:0}
+.journal-access .auth-glass h1::before {display:none}
+.journal-access .auth-glass p,.access-link {font:.86rem/1.4 var(--body-font);color:#bcbcc2;margin:0}
+.journal-access .auth-glass .auth-intro {margin:-5px 0 4px}
+html[data-theme] body .auth-glass .account-tabs {display:grid;grid-template-columns:1fr 1fr;background:#ffffff0b;border:1px solid #fff2;padding:3px;border-radius:40px;gap:0}
+.auth-glass .account-tabs a {justify-content:center;color:#bdbdc4;border-radius:30px;font-weight:600;text-decoration:none}
+html[data-theme] body .journal-access .auth-glass .button:not(.secondary),.account-tabs a[aria-current=page] {background:#f3f0ea;color:#111;border:0}
+.journal-access .auth-glass .form-stack {margin:0;gap:10px;text-align:left}
+html[data-theme] body .auth-glass .form-stack input {background:#ffffff0d;border-radius:14px}
+html[data-theme] body .auth-glass .button {border-radius:40px}
+.access-link {padding:10px}
+.access-link:hover {color:white}
+
+html[data-theme=dark] {
+ --body-font:"Poppins",system-ui,sans-serif;
+ --heading-font:var(--body-font);
+ --mono-font:var(--body-font);
+}
+html[data-theme] body :is(h1,h2,h3,.journal-pane h2,.auth-glass h1,.journal-head h1) {font-family:var(--body-font);font-weight:700;letter-spacing:-.035em}
+html[data-theme] body .archive-shell :is(.page-stack,.settings-room,.catalog-room) h1 {font-weight:800}
+html[data-theme] .browse-tile strong,html[data-theme] .archive-poster strong {font-weight:700;letter-spacing:-.025em}
+html[data-theme] .archive-shell :is(.glass-select,.glass-controls,.entry-editor,.stats-breakdown,.collection-panel,.journal-pane,.settings-room>section) {border-color:#ffffff21}
+html[data-theme] body .archive-shell .button {border-radius:999px}
+html[data-theme] body .journal-access .auth-glass .account-tabs {flex-direction:row}
+html[data-theme] .journal-access .auth-glass .account-tabs a {display:flex;min-height:42px}
+html[data-theme] body .auth-glass .form-stack label {font-size:.82rem}
+html[data-theme] body .auth-glass .form-stack input {font-size:1rem}
+@media(min-width:651px) and (max-width:800px){
+ .archive-shell .studio-bar,.archive-shell:has(.browse-search) .studio-bar {gap:5px}
+ .studio-nav > * {font-size:.78rem;padding-inline:5px}
+}
+@media(max-width:375px){
+ .browse-tile span,.browse-tile em {font-size:.68rem;gap:4px}
+ .studio-dock > * {font-size:.59rem}
+}

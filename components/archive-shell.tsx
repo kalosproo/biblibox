@@ -3,7 +3,7 @@
 import { House, Library, Film, Sparkles, Tv, Bookmark, Heart, ChartColumn, Settings, Search, Clock, Play, Grid2X2, List, CircleCheck, Plus, Clapperboard } from 'lucide-react';
 import { SearchPalette } from './search-palette';
 import Link from 'next/link';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Wordmark } from './wordmark';
 import { Ellipsis, UserRound, X, ChevronDown } from 'lucide-react';
@@ -18,6 +18,23 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
 }) {
   const more = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const browse = (pathname==='/' || pathname==='/home') && !query && !type;
+  const [recent,setRecent] = useState<string[]>([]);
+  useEffect(()=>{
+    if(!browse) return;
+    try {
+      const values = JSON.parse(localStorage.getItem('biblibox-searches') || '[]');
+      if(Array.isArray(values)) {
+        const terms = values.filter(v=>typeof v==='string').slice(0,6);
+        const frame = requestAnimationFrame(()=>setRecent(terms));
+        return ()=>cancelAnimationFrame(frame);
+      }
+    } catch {}
+  },[browse]);
+  function remember(values:string[]) {
+    setRecent(values);
+    try { localStorage.setItem('biblibox-searches',JSON.stringify(values)); } catch {}
+  }
   const params = useSearchParams();
   const status = params.get("status");
   const active = pathname !== "/library" ? pathname : params.get("favorite") === "1" ? "/library?favorite=1" :
@@ -74,11 +91,15 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     </nav>;
   }
   function search(mobile: boolean) {
-    return <form key={term} action={preview ? '/#archive' : '/library'} role="search" className="studio-search"
-      onSubmit={() => mobileSearch.current?.close()}>
+    return <form key={term} action={preview ? '/#archive' : browse ? '/search' : '/library'} role="search" className="studio-search"
+      onSubmit={event => {
+        const value=String(new FormData(event.currentTarget).get('q')).trim();
+        if(browse && value.length>=2) remember([value,...recent.filter(v=>v!==value)].slice(0,6));
+        mobileSearch.current?.close();
+      }}>
       <input ref={mobile ? undefined : field} type="search" name="q" maxLength={100}
-        placeholder={preview ? 'Search catalogue' : 'Search library'}
-        aria-label={preview ? 'Search movies, anime and series' : 'Search saved titles'} defaultValue={term} />
+        placeholder={browse ? 'Movies, shows, anime' : preview ? 'Search catalogue' : 'Search library'}
+        aria-label={preview || browse ? 'Search movies, anime and series' : 'Search saved titles'} defaultValue={term} />
       {preview && type && <input type="hidden" name="type" value={type} />}
       <button type="submit" aria-label="Search"><Search size={18} aria-hidden /></button>
       {preview && !mobile && <kbd>Ctrl K</kbd>}
@@ -88,7 +109,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     <header className="studio-bar">
       <Wordmark />
       {navigation(false)}
-      {search(false)}
+      {!browse && search(false)}
       <button className="mobile-search" aria-label="Search" aria-haspopup="dialog" onClick={openSearch}>
         <Search size={19} aria-hidden />
       </button>
@@ -97,15 +118,22 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
           <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span><ChevronDown aria-hidden size={16}/>
         </Link>}
     </header>
+    {browse && <div className="browse-search">
+      {search(false)}
+      {recent.length>0 && <div className="search-pills">{recent.map(value=><span key={value}>
+        <Link href={(preview?'/?q=':'/search?q=')+encodeURIComponent(value)+(preview?'#archive':'')}>{value}</Link>
+        <button aria-label={'Remove '+value} onClick={()=>remember(recent.filter(v=>v!==value))}><X size={14}/></button>
+      </span>)}</div>}
+    </div>}
     {navigation(true)}
-    <dialog ref={mobileSearch} className="lookup-sheet" aria-label={preview ? 'Search catalogue' : 'Search library'}
+    <dialog ref={mobileSearch} className="lookup-sheet" aria-label={preview || browse ? 'Search catalogue' : 'Search library'}
       onClick={event => { if(event.target === mobileSearch.current) mobileSearch.current.close(); }}>
       <section>
-        <header><h2>{preview ? 'Search catalogue' : 'Search library'}</h2>
+        <header><h2>{preview || browse ? 'Search catalogue' : 'Search library'}</h2>
           <button aria-label="Close search" onClick={() => mobileSearch.current?.close()}><X size={19} aria-hidden /></button>
         </header>
         {search(true)}
-        {!preview && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search the catalogue to log a title →</Link>}
+        {!preview && !browse && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search the catalogue to log a title →</Link>}
       </section>
     </dialog>
     <dialog ref={more} className="journal-menu" aria-label="More destinations"

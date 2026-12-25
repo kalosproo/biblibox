@@ -15,6 +15,7 @@
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
     "@radix-ui/react-checkbox": "^1.4.5",
     "@radix-ui/react-select": "^2.5.0",
     "@radix-ui/react-switch": "^1.4.5",

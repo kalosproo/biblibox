@@ -109,6 +109,6 @@ export async function browseFeed(feed:'day'|'week'|'shows') {
   return results.results.flatMap(value=>{
     const kind=shows ? 'tv' : value.media_type;
     if (value.adult || !value.poster_path || (kind!=='movie' && kind!=='tv')) return [];
-    return [{title:summary(value,kind),rating:value.vote_average}];
+    return [{title:summary(value,kind),rating:value.vote_average,backdrop:value.backdrop_path}];
   });
 }

@@ -242,10 +242,10 @@ test('journal artwork yields to compact navigation without hiding actions', asyn
   await expect(hero.getByRole('heading', { name: 'Interstellar' })).toBeVisible();
   await expect(hero.locator('.feature-caption')).toHaveCSS('animation-name', 'none');
   await page.goto('/login');
-  await expect(page.locator('.bound-volume')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.auth-glass')).toHaveCSS('animation-name', 'none');
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(page.locator('.book-stage')).toBeHidden();
+  await expect(page.getByRole('link',{name:'Register'})).toBeVisible();
   const password = page.getByLabel('Password', { exact: true });
   await expect(password).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: 'Show password' }).click();
