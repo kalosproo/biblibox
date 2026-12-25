@@ -219,7 +219,7 @@ test('narrow guest controls and dialog stay readable with reduced motion', async
   await expect(page.getByRole('button', { name: 'Search', exact: true }).locator('svg')).toBeVisible();
   await page.getByRole('button', { name: 'More', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'More destinations' });
-  await expect(menu).toHaveCSS('background-color', 'rgb(29, 34, 43)');
+  await expect(menu).toHaveCSS('background-color', 'rgb(28, 28, 30)');
   await expect(menu).toHaveCSS('animation-name', 'none');
   await menu.getByRole('button', { name: 'Close' }).click();
   await expect(menu).toBeHidden();

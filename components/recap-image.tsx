@@ -13,9 +13,9 @@ export function RecapImage({year,lines}:{year:string;lines:string[]}) {
       canvas.width=1080; canvas.height=1350;
       const ctx=canvas.getContext('2d');
       if(!ctx) throw Error();
-      ctx.fillStyle='#090e14';ctx.fillRect(0,0,1080,1350);
-      ctx.fillStyle='#72e6c3';ctx.font='700 46px Poppins, sans-serif';ctx.fillText('Biblibox Wrapped',80,150);
-      ctx.fillStyle='#f5f8fb';ctx.font='800 144px Poppins, sans-serif';ctx.fillText(year,80,375);
+      ctx.fillStyle='#101011';ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle='#d4d1ca';ctx.font='700 46px Poppins, sans-serif';ctx.fillText('Biblibox Wrapped',80,150);
+      ctx.fillStyle='#f3f2ef';ctx.font='800 144px Poppins, sans-serif';ctx.fillText(year,80,375);
       ctx.font='500 44px Poppins, sans-serif';lines.forEach((line,i)=>ctx.fillText(line,80,520+100*i,920));
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve));
       if(!blob) throw Error();

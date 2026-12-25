@@ -1,11 +1,11 @@
 :root, html[data-theme=dark] {
   --ink: #111319;
-  --surface: #1d222b;
+  --surface: #1c1c1e;
   --bone: #f5f1e8;
   --muted: #b4bcc9;
-  --line: #ffffff24;
-  --brand-red: #72e6c3;
-  --accent: #72e6c3;
+  --line: #ffffff1f;
+  --brand-red: #d4d1ca;
+  --accent: #d4d1ca;
   --radius-small: 14px;
   --radius-medium: 20px;
   --radius-large: 28px;

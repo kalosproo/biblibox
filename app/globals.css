@@ -292,7 +292,7 @@ body:has(.archive-shell) > .site-footer { background: #161520; }
 .cinema-account-actions { display:flex; align-items:center; gap:clamp(.35rem,1.05vw,1rem); }
 
 /* Glass surfaces and motion */
-.archive-shell { background: radial-gradient(ellipse at 76% 4%, #72e6c30c, transparent 35%), #0e1013; }
+.archive-shell { background: radial-gradient(ellipse at 76% 4%, #d4d1ca0c, transparent 35%), #0e1013; }
 .cinema-metric, .archive-filters button, .archive-filters select {
   background-color:#25252db8; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
 }
@@ -314,7 +314,7 @@ body:has(.archive-shell) > .site-footer { background: #161520; }
 .auth-intro { color:#d0c8ce; line-height:1.55; }
 .auth-glass .button { width:100%; }
 .auth-glass .form-stack input { background:#101116b5; border-color:#ffffff26; transition:border-color .2s, box-shadow .2s; }
-.auth-glass .form-stack input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #72e6c333; outline:none; }
+.auth-glass .form-stack input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #d4d1ca33; outline:none; }
 .auth-glass .form-links { gap:.8rem 1.3rem; }
 @keyframes cinema-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) {
@@ -477,7 +477,7 @@ html[data-theme] {
 }
 html[data-theme] .archive-workspace,
 html[data-theme] body:has(.auth-glass) {
-  background: radial-gradient(ellipse at 85% 2%,#72e6c310,transparent 36rem),
+  background: radial-gradient(ellipse at 85% 2%,#d4d1ca10,transparent 36rem),
     radial-gradient(ellipse at 4% 45%,#282f3a35,transparent 44rem),var(--ink);
 }
 html[data-theme] :is(.journal .journal-pane,.auth-glass,.glass-controls) {
@@ -494,7 +494,7 @@ html[data-theme] :is(.journal-head,.catalog-cover) {
 }
 :is(.journal-head,.catalog-cover)::before {
   content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 76% 45%,#72e6c326,transparent 35%),radial-gradient(ellipse at 45% 70%,var(--surface-2),transparent 48%);
+  background: radial-gradient(ellipse at 76% 45%,#d4d1ca26,transparent 35%),radial-gradient(ellipse at 45% 70%,var(--surface-2),transparent 48%);
 }
 html[data-theme] :is(.journal-head,.catalog-cover) p { color: var(--muted); max-width: 40ch; }
 .catalog-cover h1 {font: 520 clamp(2.8rem,6vw,5rem)/1.05 var(--heading-font);letter-spacing:-.05em;}
@@ -524,7 +524,7 @@ html[data-theme] .auth-glass {overflow:hidden;padding-top:clamp(7rem,15vw,10rem)
 }
 
 /* Shared presentation geometry. */
-html[data-theme=dark] {--ink:#07070a;--surface:#101014;--bone:#ede6d9;--muted:#aaa49b;--line:#ffffff24;--brand-red:var(--accent);}
+html[data-theme=dark] {--ink:#07070a;--surface:#101014;--bone:#ede6d9;--muted:#aaa49b;--line:#ffffff1f;--brand-red:var(--accent);}
 .container-width {width:min(calc(100% - 32px),1280px);}
 h1,.page-stack h1,.form-page h1 {font:520 clamp(2.25rem,5vw,4.5rem)/1.08 var(--heading-font);letter-spacing:-.045em;}
 h2 {font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.2;}
@@ -623,12 +623,12 @@ html[data-theme] .header-library {background:var(--brand-red);color:#fff;border-
 html[data-theme] {
   color-scheme: dark;
   --ink: #111319;
-  --surface: #1d222b;
+  --surface: #1c1c1e;
   --surface-2: #282f3a;
   --bone: #f5f1e8;
   --muted: #b4bcc9;
   --line: #ffffff29;
-  --accent: #72e6c3;
+  --accent: #d4d1ca;
   --brand-red: var(--accent);
   --on-action: #111319;
   --focus: var(--accent);
