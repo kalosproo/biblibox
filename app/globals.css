@@ -594,7 +594,7 @@ html[data-paused=true] *,html[data-paused=true] *::before {animation-play-state:
 .glass-select > span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .glass-options {z-index:100;min-width:var(--radix-select-trigger-width);max-width:calc(100vw - 32px);max-height:min(340px,var(--radix-select-content-available-height));overflow:auto;background:var(--surface);color:var(--bone);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 50px #0004;}
 .glass-option {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:8px 12px;cursor:pointer;border-radius:8px;}
-.glass-option[data-highlighted] {background:var(--brand-red);color:white;outline:none;}
+
 .glass-check-row {display:flex;align-items:center;gap:12px;min-height:44px;}
 .glass-check-row label {cursor:pointer;}
 .glass-checkbox {width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--muted);border-radius:6px;}
@@ -636,7 +636,7 @@ html[data-theme] {
   --focus: var(--accent);
 }
 html[data-theme] body,html[data-theme] .archive-shell .archive-workspace,html[data-theme] body:has(.auth-glass) {background:var(--ink);color:var(--bone);}
-html[data-theme] body :is(.button:not(.secondary),.archive-account,.header-library,.journal-dock a:nth-child(3),.glass-option[data-highlighted],.glass-checkbox[data-state=checked],.journal-tabs [aria-current=page],.journal-tabs [aria-pressed=true]) {background:var(--accent);color:var(--on-action);}
+html[data-theme] body :is(.button:not(.secondary),.archive-account,.header-library,.journal-dock a:nth-child(3),.glass-checkbox[data-state=checked],.journal-tabs [aria-current=page],.journal-tabs [aria-pressed=true]) {background:var(--accent);color:var(--on-action);}
 html[data-theme] .archive-shell .archive-nav-link:is(:hover,[aria-current=page]) {background:var(--surface-2);color:var(--bone);}
 html[data-theme] .catalog-cover,html[data-theme] .collection-cover {padding:0;background:none;border:0;box-shadow:none;color:var(--bone);}
 html[data-theme] .catalog-cover p,.collection-cover span {color:var(--muted);}
