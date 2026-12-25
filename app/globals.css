@@ -44,7 +44,9 @@ a { text-underline-offset: .24em; }
 .poster small, .credits { color: var(--muted); font-family: var(--mono-font); }
 .attribution { display: flex; align-items: center; gap: .75rem; font-size: .8rem; color: var(--muted); }
 .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; }
-.entry-editor { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.entry-editor { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: clamp(16px, 2vw, 24px); }
+.poster-rail > .entry-editor { padding: 10px; gap: 10px; }
+.poster-rail > .entry-editor .button { width: 100%; padding-inline: 5px; font-size: .85rem; }
 .entry-editor .button { max-width: 100%; }
 .compact-list li { display: grid; grid-template-columns: 2fr 1fr auto; gap: .75rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
 .compact-list a { text-decoration: underline; }

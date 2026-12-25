@@ -16,6 +16,8 @@ import './globals.css';
 import './cinema.css';
 import './glass.css';
 import './movies.css';
+import './title-details.css';
+import './entry-editor.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },

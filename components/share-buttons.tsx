@@ -1,5 +1,5 @@
 'use client';
-import { Copy, Share2 } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Copy, QrCode, Share2 } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
 
@@ -25,15 +25,15 @@ export function ShareButtons({ url, qr }: { url: string; qr: boolean }) {
       if (!(error instanceof DOMException) || error.name !== 'AbortError') setMessage('Sharing is unavailable. Copy the link instead.');
     }
   }
-  return <div className="form-stack">
+  return <div className="form-stack share-options">
     <div className="form-links">
       <button type="button" className="button secondary" onClick={copy}><Copy size={16} aria-hidden />Copy link</button>
       {native && <button type="button" className="button secondary" onClick={share}><Share2 size={16} aria-hidden />Share</button>}
     </div>
     <p role="status">{message}</p>
-    <details><summary>{qr ? 'QR code and link' : 'Show link'}</summary>
+    <details><summary>{qr && <QrCode aria-hidden size={17} />}{qr ? 'QR code and link' : 'Show link'}<ChevronDown aria-hidden size={16} /></summary>
       <label>Share link<textarea rows={2} className="share-url" readOnly value={url} onFocus={(event) => event.target.select()} /></label>
-      {qr && <a href={`/api/qr?path=${encodeURIComponent(new URL(url).pathname)}`} target="_blank" rel="noreferrer">Open QR code</a>}
+      {qr && <a href={`/api/qr?path=${encodeURIComponent(new URL(url).pathname)}`} target="_blank" rel="noreferrer">Open QR code<ArrowUpRight size={16} aria-hidden /></a>}
     </details>
   </div>;
 }

@@ -1,0 +1,119 @@
+/* Keep the film and its actions together, with one reading column for the journal. */
+.title-details {
+  --detail-space: clamp(16px, 2.2vw, 30px);
+}
+.archive-workspace article.title-details .title-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: var(--detail-space);
+  padding: var(--detail-space);
+}
+.title-details .title-heading > div { grid-column: 2 }
+.title-details .title-heading .title-backdrop {
+  width: clamp(104px,12vw,155px);
+}
+.title-details .title-heading h1 {
+  margin-block: 10px;
+  font-size: clamp(1.7rem,3.9vw,3.55rem);
+  line-height: 1.12;
+}
+.title-details .title-heading p { margin: 0 }
+.title-details .title-genres { font-size: .91rem; color: var(--muted) }
+.title-details .title-heading:not(:has(img)) { grid-template-columns: minmax(0,1fr) auto }
+.title-details .title-heading:not(:has(img)) > div { grid-column: 1 }
+html[data-theme] body .archive-shell .title-details .title-trailer {
+  border-radius: 999px;
+  white-space: nowrap;
+  gap: 9px;
+  font-size: .875rem;
+}
+.title-details .title-synopsis {
+  display: grid;
+  grid-template-columns: minmax(120px,12vw) minmax(0,78ch);
+  gap: var(--detail-space);
+  padding: 0 var(--detail-space);
+}
+.title-details .title-synopsis p {
+  line-height: 1.68;
+  font-size: .96rem;
+  color: #cac9c7;
+  text-wrap: pretty;
+}
+.title-add, .title-personal, .title-seasons {
+  padding: var(--detail-space);
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-edge);
+}
+.title-add .form-stack {
+  grid-template-columns: minmax(0, 340px) auto;
+  justify-content: start;
+  align-items: end;
+  margin-top: 14px;
+}
+.title-add .form-stack > p { grid-column: 1/-1 }
+.title-seasons { padding-block: 8px }
+.title-seasons ul { list-style: none; padding: 0; margin: 0 }
+.title-seasons li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.title-seasons small { display: block; color: var(--muted) }
+.title-tools {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  gap: 20px;
+}
+.title-personal { min-width: 0 }
+.title-personal > details {
+  margin-top: -6px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.title-personal > details > a { display:inline-flex; align-items:center; gap:6px; min-height:44px; text-decoration: underline }
+.title-personal > details > p { color: var(--muted); margin-top: 10px }
+.title-personal summary, .title-seasons summary {
+  display: flex;
+  list-style: none;
+  align-items: center;
+  gap: 10px;
+}
+.title-personal summary::-webkit-details-marker, .title-seasons summary::-webkit-details-marker { display: none }
+.title-personal summary::after, .title-seasons summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 0 5px 4px auto;
+}
+.title-personal details[open] summary::after, .title-seasons[open] summary::after { transform: rotate(225deg) }
+@media (prefers-reduced-motion:no-preference) {
+  .title-personal summary::after, .title-seasons summary::after { transition: transform .18s ease }
+}
+@media (min-width:850px) {
+  .title-tools:has(.title-personal) { grid-template-columns: minmax(0,1fr) minmax(0,42%) }
+}
+@media (max-width:849px) {
+  .archive-workspace article.title-details .title-heading { grid-template-columns: 28% minmax(0,1fr); gap: 14px }
+  .archive-workspace article.title-details .title-heading:not(:has(img)) { grid-template-columns: minmax(0,1fr) }
+  .title-details .title-heading .title-backdrop { width: 100%; max-width: 140px }
+  .title-details .title-trailer { grid-column: 1/-1; justify-self: stretch; justify-content:center }
+  .title-details .title-synopsis { grid-template-columns: minmax(0,1fr); padding: 0 4px; gap: 8px }
+  .title-details .title-genres { font-size: .78rem }
+}
+@media (max-width:650px) {
+  .title-details .title-heading .credits { font-size: .67rem }
+  .title-details .title-heading h1 { font-size: clamp(1.2rem,5.4vw,1.8rem); margin-block: 6px }
+  .title-add .form-stack { grid-template-columns: minmax(0,1fr); justify-content: stretch }
+  .title-add .button, .title-personal .button { justify-self: stretch; justify-content: center }
+}

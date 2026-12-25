@@ -1,0 +1,115 @@
+/* Scope these rules to the saved entry, not the compact catalogue cards. */
+.entry-editor.entry-card {
+  container: entry / inline-size;
+  padding: clamp(16px, 2.5vw, 32px);
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.entry-card > h2,
+.entry-progress,
+.entry-actions,
+.entry-confirm form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.entry-card > h2 {
+  justify-content: flex-start;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  margin: 0;
+}
+.entry-card > h2 svg {color: var(--accent)}
+.entry-progress {color: var(--muted); font-size: .9rem}
+.entry-fields, .entry-flags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+.entry-fields > label {grid-template-rows: auto 1fr}
+html[data-theme] body .entry-card .form-stack label {
+  font-size: .84rem;
+  font-weight: 500;
+  color: #d9d8d5;
+}
+.entry-card :is(input, textarea, .glass-select) {min-width: 0; width: 100%}
+.entry-card textarea {resize: vertical; line-height: 1.6}
+.entry-card ::placeholder {color: #a3a2a7; opacity: 1}
+.entry-flags {grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px}
+.entry-flags .glass-check-row {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding-inline: 13px;
+  background: #ffffff03;
+}
+.entry-flags .glass-check-row:has([data-state=checked]) {
+  background: #d4d1ca0f;
+  border-color: #d4d1ca55;
+}
+.entry-flags .glass-checkbox {width: 19px; height: 19px}
+.entry-flags .glass-checkbox span {display: flex}
+.entry-actions {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 18px;
+}
+html[data-theme] body .entry-actions .button.secondary {
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  border-color: transparent;
+  font-weight: 500;
+  font-size: .86rem;
+}
+html[data-theme] body .entry-actions .button.secondary:is(:hover,:focus-visible) {
+  background: #ffffff08;
+  color: var(--bone);
+  border-color: var(--line);
+}
+.entry-confirm {
+  margin: auto;
+  width: min(424px, 100% - 28px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #1a1a1cf7;
+  color: var(--bone);
+  box-shadow: var(--glass-edge);
+  overflow-wrap: anywhere;
+}
+.entry-confirm h3 {font-size: 1.15rem; letter-spacing: -.03em}
+.entry-confirm p {margin: 12px 0 20px; font-size: .92rem; line-height: 1.6; color: var(--muted)}
+.entry-confirm strong {color: var(--bone)}
+.entry-confirm .button {flex: 1 0 auto}
+@container entry (min-width: 650px) {
+  .entry-fields {grid-template-columns: repeat(4, minmax(0, 1fr))}
+  .entry-fields > label:has(input[type=date]) {grid-column: span 2}
+}
+@container entry (min-width: 980px) {
+  .entry-fields {grid-template-columns: 1.15fr 1.12fr .9fr .85fr 1.08fr 1.08fr}
+  .entry-fields > label:has(input[type=date]) {grid-column: auto}
+}
+@container entry (max-width: 579px) {
+  .entry-flags {grid-template-columns: minmax(0, 1fr); gap: 0}
+  .entry-flags .glass-check-row {border-radius: 0; border-inline: none; padding-inline: 12px}
+  .entry-flags .glass-check-row:first-child {border-radius: 12px 12px 0 0}
+  .entry-flags .glass-check-row:last-child {border-radius: 0 0 12px 12px}
+  .entry-flags .glass-check-row + .glass-check-row {border-top: none}
+}
+@container entry (max-width: 439px) {
+  .entry-actions .button {width: 100%; justify-content: center}
+  .entry-actions {gap: 4px}
+}
+@container entry (max-width: 359px) {
+  .entry-fields > label:not(:has(input[type=number])) {grid-column: 1 / -1}
+  html[data-theme] body .entry-card .entry-fields label {font-size: .78rem}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-flags .glass-check-row {transition: background 160ms, border-color 160ms}
+  .entry-confirm[open] {animation: entry-appear 180ms ease-out}
+}
+@keyframes entry-appear {
+  from {opacity: 0; transform: translateY(6px) scale(.985)}
+}

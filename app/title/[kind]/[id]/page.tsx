@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
 import { titleIdentity } from '@/lib/validation/title';
 import { sampleArchive } from '@/lib/sample-archive';
+import { ArrowUpRight, LibraryBig, Play } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 type TitleProps = { params: Promise<{ kind: string; id: string }> };
@@ -70,33 +71,45 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
   const cover = artwork(title.source, title.poster_path, 'w500');
   const seasons = Array.isArray(title.seasons) ? title.seasons : [];
   return (
-    <article>
+    <article className="title-details">
       <header className="title-hero">
         <div className="container-width title-heading">
           {cover && <Image className="title-backdrop" alt="" src={cover} width={192} height={288} preload />}
           <div>
             <p className="credits">{[title.release_date?.slice(0, 4), title.media_type, title.runtime_minutes && `${title.runtime_minutes} min`].filter(Boolean).join(' · ')}</p>
             <h1>{title.name}</h1>
+            {title.genres.length > 0 && <p className="title-genres">{title.genres.join(' · ')}</p>}
           </div>
+          {trailer && <a className="button secondary title-trailer" href={trailer} rel="noreferrer" target="_blank" aria-label="Watch trailer on YouTube">
+            <Play size={16} aria-hidden />Watch trailer<ArrowUpRight size={16} aria-hidden />
+          </a>}
         </div>
       </header>
       <div className="container-width page-stack">
-        {trailer && <a className="button secondary" href={trailer} rel="noreferrer" target="_blank">Watch trailer on YouTube</a>}
-        {title.overview && <section><h2>Synopsis</h2><p>{title.overview}</p></section>}
-        {title.genres.length > 0 && <p className="credits">{title.genres.join(' · ')}</p>}
-        {seasons.length > 0 && <section><h2>Seasons</h2><ul>
+        {title.overview && <section className="title-synopsis"><h2>Synopsis</h2><p>{title.overview}</p></section>}
+        {entry ? <EditEntry entry={entry} title={title} /> : userId ?
+          <section className="title-add"><h2>Your collection</h2><AddEntry title={title} /></section> :
+          <Link className="button" href="/login">Sign in to add this title</Link>}
+        {seasons.length > 0 && <details className="title-seasons"><summary>Seasons</summary><ul>
           {seasons.map((season, index) => {
             if (!season || typeof season !== 'object' || Array.isArray(season) || typeof season.name !== 'string') return null;
-            return <li key={index}>{season.name} {typeof season.episode_count === 'number' && `· ${season.episode_count} episodes`}
+            return <li key={index}><span>{season.name} {typeof season.episode_count === 'number' && <small>{season.episode_count} {season.episode_count === 1 ? 'episode' : 'episodes'}</small>}</span>
               {entry && typeof season.season_number === 'number' && season.season_number > 0 && <ProgressButton id={entry.id} season={season.season_number} />}
             </li>;
           })}
-        </ul></section>}
-        {entry ? <EditEntry entry={entry} title={title} /> : userId ? <AddEntry title={title} /> : <Link className="button" href="/login">Sign in to add this title</Link>}
-        {entry && <details><summary>Add to shelf</summary><ListMembership entry={entry.id} choices={lists?.data ?? []} /><Link href="/lists">Manage shelves</Link></details>}
-        {entry && <JournalField entry={entry.id} body={note?.data?.body} />}
+        </ul></details>}
+        <div className="title-tools">
+          {entry && <div className="title-personal">
+            <details>
+              <summary><LibraryBig size={18} aria-hidden />Add to shelf</summary>
+              <ListMembership entry={entry.id} choices={lists?.data ?? []} />
+              <Link href="/lists">Manage shelves</Link>
+            </details>
+            <JournalField entry={entry.id} body={note?.data?.body} />
+          </div>}
+          <SharePanel path={titleHref(title)} cards={[{ name: 'Title', path: `/api/og/title/${kind}-${id}` }]} />
+        </div>
         {similar.length>0 && <PosterRail heading="Similar titles">{similar.map(t=><Poster key={titleHref(t)} title={t}/>)}</PosterRail>}
-        <SharePanel path={titleHref(title)} cards={[{ name: 'Title', path: `/api/og/title/${kind}-${id}` }]} />
       </div>
     </article>
   );
