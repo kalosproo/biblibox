@@ -15,11 +15,11 @@ export async function MovieBoard() {
   const used = new Set(ranked.map(row=>titleHref(row.title)));
   const trending = weekly.filter(row=>!used.has(titleHref(row.title)));
   const rows = [
-    {name:ranked.length ? 'Top '+ranked.length+' on 7Movies today' : '7Movies picks', cards:ranked.length ? ranked : picks},
+    {name:ranked.length ? 'Top '+ranked.length+' today' : 'Biblibox picks', cards:ranked.length ? ranked : picks},
     {name:weekly.length ? 'Trending now' : 'Movie favorites', cards:weekly.length ? [...trending,...weekly.filter(row=>used.has(titleHref(row.title)))] : picks.filter(row=>row.title.source_kind==='movie').reverse()},
-    {name:tv.length ? 'New seasons' : 'Shows to explore', cards:tv.length ? tv : picks.filter(row=>row.title.source_kind==='tv')},
+    {name:tv.length ? 'New seasons & episodes' : 'Shows to explore', cards:tv.length ? tv : picks.filter(row=>row.title.source_kind==='tv')},
   ];
-  return <div className="movie-board">
+  return <div className="movie-board" id="browse">
     {[1,0,2].map(index=>{const {name,cards}=rows[index];return <PosterRail key={name} heading={name}>
       {cards.slice(0,index===1?8:14).map(({title,rating,backdrop},i)=>{
         const poster=(index===1 && artwork(title.source,backdrop ?? null,'w500')) || artwork(title.source,title.poster_path);

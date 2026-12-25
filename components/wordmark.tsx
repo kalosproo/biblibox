@@ -1,11 +1,12 @@
 import Link from 'next/link';
 
 export function Wordmark() {
-  return <Link className="studio-brand" href="/" aria-label="7Movies by Biblibox">
-    <svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
-      <path fillRule="evenodd" d="M4 15h32v16a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm7 4v12h3V19zm7 0v12h3V19zm6 1 3 11 3-1-3-11z"/>
-      <path d="M4 13 3 9a3 3 0 0 1 2.4-3.5L11 4.3l5 6.2zm15-3-5-6.3 7-1.4 5 6.2zm10-2.1-5-6.2L29 .6a3 3 0 0 1 3.6 2.3l.9 4z"/>
+  return <Link className="studio-brand" href="/" aria-label="Biblibox">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/>
+      <path d="M9 9v18m6-18v18m6-17 6 16" stroke="#071d1b" strokeWidth="3.2" strokeLinecap="round"/>
+      <path d="M8 14h8m-8 8h8" stroke="currentColor" strokeWidth="1.6"/>
     </svg>
-    <span><b>7</b>Movies</span>
+    <span>Biblibox</span>
   </Link>;
 }

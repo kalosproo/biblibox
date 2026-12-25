@@ -40,6 +40,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <footer className="site-footer"><div className="container-width">
           <nav className="form-links" aria-label="Site information"><Link href="/">{brand}</Link><Link href="/about">About</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
           <Attribution />
+          <a className="creator-credit" href="https://muttukururahul.vercel.app/" target="_blank" rel="noopener noreferrer">Built by <strong>Kalospro</strong> <span aria-hidden>↗</span></a>
         </div></footer>
       </body>
     </html>

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Plus, Library, Sparkles, Film } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus, Library, BookMarked, Film } from 'lucide-react';
 import { artwork, titleHref } from '@/lib/artwork';
 import type { ArchiveItem } from './archive-grid';
 import { GuestGuide } from './guest-guide';
@@ -12,17 +12,19 @@ import { Projector } from './projector';
 export function JournalSpotlight({ items, preview, name }: { items: ArchiveItem[]; preview: boolean; name?: string }) {
   const [index, setIndex] = useState(0);
   const current = items[index];
+  const [failedStill, setFailedStill] = useState<string>();
+  const backdrop = current && artwork(current.title.source, current.backdrop ?? null, 'w1280');
   const poster = current && artwork(current.title.source, current.title.poster_path, 'w342');
   function step(direction: number) {
     setIndex(previous => (previous + direction + items.length) % items.length);
   }
   return <header id="journal" className="journal-spotlight">
-    <Projector frame={index} />
+    {backdrop && backdrop !== failedStill ? <Image onError={() => setFailedStill(backdrop)} key={backdrop} className="journal-still" src={backdrop} alt="" fill sizes="(max-width: 1440px) 95vw, 1320px" loading="eager" /> : <Projector frame={index} />}
     <div className="journal-intro">
-      <p className="chapter-label"><Sparkles size={15} aria-hidden />{preview ? 'Guest edition' : 'Welcome back' + (name ? ', ' + name : '')}</p>
+      <p className="chapter-label"><BookMarked size={15} aria-hidden />{preview ? 'Personal movie library' : 'Welcome back' + (name ? ', ' + name : '')}</p>
       <h1>Your watch <em>journal</em><span aria-hidden>.</span></h1>
       <p>{preview ? 'Log movies, series and anime as you finish them. No account needed.' :
-        'Log a new title, revisit a favorite or pick up where you left off.'}</p>
+        'Track what you finish and choose what comes next.'}</p>
       <div className="hero-actions">
         <Link className="button" href={preview ? '#log-title' : '/search'}><Plus aria-hidden size={19} />Log a title</Link>
         {preview ? <GuestGuide /> : <Link className="guide-launch" href="/library"><Library size={17} aria-hidden />My library</Link>}
@@ -34,7 +36,7 @@ export function JournalSpotlight({ items, preview, name }: { items: ArchiveItem[
           {poster ? <Image src={poster} alt="" fill sizes="48px" /> : <Film size={20} aria-hidden />}
         </Link>
         <div aria-live="polite" aria-atomic="true">
-          <small>{preview ? 'From the catalogue' : 'In your library'}</small>
+          <small>{preview ? 'Library pick' : 'In your library'}</small>
           <h2><Link href={titleHref(current.title)}>{current.title.name}</Link></h2>
           <p>{[current.title.release_date?.slice(0,4),current.genre,{movie:'Movie',anime:'Anime',series:'Web series'}[current.title.media_type]].filter(Boolean).join(' · ')}</p>
         </div>

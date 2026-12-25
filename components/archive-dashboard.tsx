@@ -11,13 +11,12 @@ export function ArchiveDashboard({ items, preview = false, type = '', query, nam
 }) {
   const base = preview ? '/' : '/home';
   return <div className="cinema-dashboard journal">
-    {!query && !type && <MovieBoard />}
     <JournalSpotlight name={name} key={type + (query ?? '')} preview={preview} items={items.filter(item => !type || item.title.media_type === type).slice(0, 8)} />
     {summary}
     {preview && <GuestJournal key={query} query={query} />}
     <section id="archive" className="journal-pane" aria-label="Title index">
       <header className="archive-section-heading">
-        <h2>{preview ? query ? "Search results" : "Sample catalogue" : "Recently added"}</h2>
+        <h2>{preview ? query ? "Search results" : "Starter library" : "Recently added"}</h2>
         {!preview && <Link href={type ? "/library?type=" + type : "/library"}>View full library <span aria-hidden="true">→</span></Link>}
       </header>
       <nav className="journal-tabs" aria-label="Filter catalogue by category">
@@ -26,5 +25,6 @@ export function ArchiveDashboard({ items, preview = false, type = '', query, nam
       <ArchiveGrid key={type} items={items} preview={preview} initialType={type} />
     </section>
     {extra}
+    {!type && !query && <MovieBoard />}
   </div>;
 }

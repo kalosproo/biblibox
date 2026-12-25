@@ -1,17 +1,17 @@
 'use client';
 
-import { House, Library, Film, Sparkles, Tv, Bookmark, Heart, ChartColumn, Settings, Search, Clock, Play, Grid2X2, List, CircleCheck, Plus, Clapperboard } from 'lucide-react';
+import { PanelsTopLeft, LibraryBig, Film, Sparkles, Tv, Bookmark, Heart, ChartNoAxesCombined, Settings, Search, Clock, Play, Grid2X2, List, CircleCheck, Plus, Clapperboard } from 'lucide-react';
 import { SearchPalette } from './search-palette';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Wordmark } from './wordmark';
-import { Ellipsis, UserRound, X, ChevronDown } from 'lucide-react';
+import { Ellipsis, UserRound, X } from 'lucide-react';
 
-const icons = { home: House, library: Library, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartColumn, settings: Settings, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
+const icons = { home: PanelsTopLeft, library: LibraryBig, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartNoAxesCombined, settings: Settings, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
 export function ArchiveIcon({ name }: { name: keyof typeof icons }) {
   const Icon = icons[name];
-  return <Icon className="archive-icon" strokeWidth={1.65} aria-hidden="true" />;
+  return <Icon className="archive-icon" strokeWidth={1.9} aria-hidden="true" />;
 }
 export function ArchiveShell({ children, preview = false, type = '', query = '', profileName }: {
   children: ReactNode; preview?: boolean; type?: string; query?: string; profileName?: string | null;
@@ -66,7 +66,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
   ] as const;
   const others = preview ? [
     ['Watch history', '/#history', 'clock'],
-    ['Sample catalogue', '/#archive', 'movie'],
+    ['Starter library', '/#archive', 'movie'],
     ['Create account', '/signup', 'add'],
     ['About Biblibox', '/about', 'library'],
   ] as const : [
@@ -85,7 +85,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         aria-current={(active === href || (name === 'Library' && pathname === '/library')) ? 'page' : undefined}>
         <ArchiveIcon name={icon}/><span>{name}</span>
       </Link>)}
-      <button type="button" aria-haspopup="dialog" title="More" aria-label="More" onClick={() => more.current?.showModal()}>
+      <button type="button" aria-haspopup="dialog" aria-current={others.some(([,href]) => href===active) && pathname!=="/library" ? "page" : undefined} title="More" aria-label="More" onClick={() => more.current?.showModal()}>
         <Ellipsis size={20} aria-hidden /><span>More</span>
       </button>
     </nav>;
@@ -98,7 +98,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         mobileSearch.current?.close();
       }}>
       <input ref={mobile ? undefined : field} type="search" name="q" maxLength={100}
-        placeholder={browse ? 'Movies, shows, anime' : preview ? 'Search catalogue' : 'Search library'}
+        placeholder={browse ? 'Search titles' : preview ? 'Search catalogue' : 'Search library'}
         aria-label={preview || browse ? 'Search movies, anime and series' : 'Search saved titles'} defaultValue={term} />
       {preview && type && <input type="hidden" name="type" value={type} />}
       <button type="submit" aria-label="Search"><Search size={18} aria-hidden /></button>
@@ -109,21 +109,20 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     <header className="studio-bar">
       <Wordmark />
       {navigation(false)}
-      {!browse && search(false)}
+      {search(false)}
       <button className="mobile-search" aria-label="Search" aria-haspopup="dialog" onClick={openSearch}>
         <Search size={19} aria-hidden />
       </button>
       {preview ? <Link className="studio-login" href="/login"><UserRound size={17} aria-hidden />Sign in</Link> :
         <Link className="studio-profile" href="/settings" title="Profile and settings" aria-label="Profile and settings">
-          <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span><ChevronDown aria-hidden size={16}/>
+          <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>
         </Link>}
     </header>
-    {browse && <div className="browse-search">
-      {search(false)}
-      {recent.length>0 && <div className="search-pills">{recent.map(value=><span key={value}>
+    {browse && recent.length > 0 && <div className="browse-search">
+      <div className="search-pills">{recent.map(value=><span key={value}>
         <Link href={(preview?'/?q=':'/search?q=')+encodeURIComponent(value)+(preview?'#archive':'')}>{value}</Link>
         <button aria-label={'Remove '+value} onClick={()=>remember(recent.filter(v=>v!==value))}><X size={14}/></button>
-      </span>)}</div>}
+      </span>)}</div>
     </div>}
     {navigation(true)}
     <dialog ref={mobileSearch} className="lookup-sheet" aria-label={preview || browse ? 'Search catalogue' : 'Search library'}

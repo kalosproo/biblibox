@@ -7,14 +7,16 @@ export function RecapImage({year,lines}:{year:string;lines:string[]}) {
     let active=true;
     async function prepare() {
     try {
+      await document.fonts.ready;
+      if (!active) return;
       const canvas=document.createElement('canvas');
       canvas.width=1080; canvas.height=1350;
       const ctx=canvas.getContext('2d');
       if(!ctx) throw Error();
-      ctx.fillStyle='#111319';ctx.fillRect(0,0,1080,1350);
-      ctx.fillStyle='#e7bd71';ctx.font='46px Georgia';ctx.fillText('Biblibox Wrapped',80,150);
-      ctx.fillStyle='#f5f1e8';ctx.font='144px Georgia';ctx.fillText(year,80,375);
-      ctx.font='44px sans-serif';lines.forEach((line,i)=>ctx.fillText(line,80,520+100*i,920));
+      ctx.fillStyle='#090e14';ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle='#72e6c3';ctx.font='700 46px Poppins, sans-serif';ctx.fillText('Biblibox Wrapped',80,150);
+      ctx.fillStyle='#f5f8fb';ctx.font='800 144px Poppins, sans-serif';ctx.fillText(year,80,375);
+      ctx.font='500 44px Poppins, sans-serif';lines.forEach((line,i)=>ctx.fillText(line,80,520+100*i,920));
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve));
       if(!blob) throw Error();
       const file=new File([blob],'biblibox-'+year+'.png',{type:'image/png'});

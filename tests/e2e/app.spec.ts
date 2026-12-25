@@ -154,7 +154,7 @@ test('a phone guest can read the guide, dismiss it and search the sample shelf',
 test('the journal has a still when motion is disabled, including after a live preference change', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('/?q=Eega');
   const canvas = page.locator('.projector canvas');
   if (await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))) {
     await expect(canvas).toHaveAttribute('data-rendered', 'true', {timeout: 12000});
@@ -286,12 +286,15 @@ test('phone filter disclosure preserves genre and keeps the layout switch reacha
   await expect(genre).toHaveValue('Crime');
 });
 
-test('poster-first browsing opens title details and keeps journal access', async ({page}) => {
+test('discovery below the journal opens title details and keeps journal access', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
+  await expect(page.locator('.studio-bar .studio-brand')).toHaveText('Biblibox');
   const board = page.locator('.movie-board');
   await expect(board.getByRole('heading')).toHaveCount(3);
+  await board.locator('.browse-art').first().scrollIntoViewIfNeeded();
   await expect(board.locator('.browse-art').first()).toBeInViewport();
+  await expect(page.getByRole('link',{name:'Built by Kalospro'})).toHaveAttribute('href','https://muttukururahul.vercel.app/');
   await expect(board.getByRole('link',{name:/My journal/})).toHaveAttribute('href','#journal');
   const card = board.locator('.browse-tile').first();
   await expect(card).toContainText(/\d{4}(Movie|Show)/);

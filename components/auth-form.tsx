@@ -1,3 +1,4 @@
+import { Wordmark } from './wordmark';
 import { PasswordField } from './password-field';
 import { SubmitButton } from './submit-button';
 import Link from 'next/link';
@@ -25,9 +26,9 @@ export function AuthForm({ mode, notice }: { mode: 'login' | 'signup' | 'recover
 
     <section className="form-page auth-glass">
       <Link className="close-access" href="/" aria-label="Close and go home"><X size={18}/></Link>
-      <div className="access-brand" aria-hidden><b>7</b>7Movies</div>
+      <Wordmark />
       <h1>{titles[mode]}</h1>
-      <p className="auth-intro">{mode === 'login' ? 'Your library and watch history, on every device.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
+      <p className="auth-intro">{mode === 'login' ? 'Sign in to sync your watch journal.' : mode === 'signup' ? 'Make a home for everything you love watching.' : 'We’ll help you get back to your collection.'}</p>
       {social && <nav className="account-tabs" aria-label="Account options">
         <Link href="/login" aria-current={mode==='login'?'page':undefined}>Sign in</Link>
         <Link href="/signup" aria-current={mode==='signup'?'page':undefined}>Register</Link>

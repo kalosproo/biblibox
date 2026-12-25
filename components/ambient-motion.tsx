@@ -12,7 +12,7 @@ export function AmbientMotion() {
       '.journal-intro > *, .auth-glass > h1, .auth-intro, .page-stack > h1, .catalog-cover > *, .settings-room > h1, .title-heading > div',
     );
     const reveal = !reduced.matches && targets.length ? animate(Array.from(targets), {
-      y: [8,0], opacity: [.5,1], duration: 235, delay: stagger(28), ease: 'outCubic',
+      y: [5,0], opacity: [.92,1], duration: 235, delay: stagger(28), ease: 'outCubic',
     }) : null;
 
     const pulses = new Map<Element, ReturnType<typeof animate>>();

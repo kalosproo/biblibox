@@ -53,8 +53,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   }
 
   return new ImageResponse(
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: story ? 64 : 24, width: '100%', height: '100%', padding: story ? 80 : 48, background: '#111319', color: '#f5f1e8' }}>
-      <div style={{ display: 'flex', color: '#e7bd71', fontSize: 28 }}>{brand}</div>
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: story ? 64 : 24, width: '100%', height: '100%', padding: story ? 80 : 48, background: '#090e14', color: '#f5f8fb' }}>
+      <div style={{ display: 'flex', color: '#72e6c3', fontSize: 28 }}>{brand}</div>
       <div style={{ display: 'flex', fontSize: story ? 78 : 54, fontWeight: 700 }}>{title.slice(0, 110)}</div>
       <div style={{ display: 'flex', fontSize: 28, color: '#b4bcc9' }}>{subtitle}</div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>

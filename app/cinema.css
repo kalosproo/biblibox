@@ -30,7 +30,7 @@ button[aria-busy=true] { cursor: progress; }
 html[data-theme] body :is(.form-stack,.journal-form) :is(label, .glass-select) { font-size: .9375rem; }
 html[data-theme] body :is(.form-stack,.journal-form) :is(input,textarea) { font-size: 1rem; }
 html[data-theme] .archive-shell .archive-workspace {
-  background: radial-gradient(ellipse at 90% 0%, #e7bd710a, transparent 42rem), var(--ink);
+  background: radial-gradient(ellipse at 90% 0%, #72e6c30a, transparent 42rem), var(--ink);
 }
 html[data-theme] .archive-shell .archive-nav-link[aria-current=page] :is(span,svg) { color: var(--accent); background: none; }
 .archive-shell :is(.cinema-dashboard, .archive-workspace > .page-stack, .settings-room) {
@@ -113,7 +113,7 @@ html[data-theme] .journal-access .auth-glass {
 }
 .volume-frame {
   position:absolute; inset:5% 7% 5% 13%; border:1px solid var(--foil);
-  outline:1px solid #e7bd7133; outline-offset:5px; display:flex; flex-direction:column;
+  outline:1px solid #72e6c333; outline-offset:5px; display:flex; flex-direction:column;
   gap:4%; align-items:center; justify-content:center; font:500 .72rem var(--mono-font);
 }
 .volume-frame span { text-transform:uppercase; letter-spacing:.18em; }
@@ -177,7 +177,7 @@ html[data-theme] main > .form-page:not(.auth-glass) {
 .archive-poster .archive-poster-meta strong,.poster .poster-name { font-size:1rem; font-weight:620; letter-spacing:-.015em; }
 .archive-status { font-size:.75rem; font-weight:600; }
 .title-hero, .recap-slide:first-of-type {
-  background: radial-gradient(ellipse at 12% 90%,#e7bd7117,transparent 60%),var(--surface);
+  background: radial-gradient(ellipse at 12% 90%,#72e6c317,transparent 60%),var(--surface);
 }
 .title-heading > div { min-width:0; }
 .title-heading .title-backdrop { flex:none; }
