@@ -68,7 +68,7 @@ html[data-theme] body .archive-shell .title-details .title-trailer {
 .title-tools {
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  align-items: start;
+  align-items: stretch;
   gap: 20px;
 }
 .title-personal { min-width: 0 }
@@ -102,6 +102,9 @@ html[data-theme] body .archive-shell .title-details .title-trailer {
 }
 @media (min-width:850px) {
   .title-tools:has(.title-personal) { grid-template-columns: minmax(0,1fr) minmax(0,42%) }
+  .title-tools .share-panel {padding:var(--detail-space)}
+  .title-tools .title-personal + .share-panel {align-content:normal;grid-template-rows:auto 1fr auto}
+  .title-tools .share-options {align-content:start}
 }
 @media (max-width:849px) {
   .archive-workspace article.title-details .title-heading { grid-template-columns: 28% minmax(0,1fr); gap: 14px }

@@ -419,3 +419,32 @@ body {font-synthesis-weight:none}
 html[data-theme] body .studio-nav [aria-current=page],
 html[data-theme] body .studio-dock [aria-current=page] {font-weight:500}
 html[data-theme] body .glass-options .glass-option:focus-visible {background-color:#ffffff12}
+
+/* Keep touch targets generous and reduce chrome on pointer-driven screens. */
+@media (min-width:651px) and (pointer:fine) {
+  html[data-theme] body .archive-shell .studio-bar {padding:6px 9px 6px 16px}
+  .studio-bar :is(.studio-brand,.studio-profile,.studio-search,.studio-nav > *) {min-height:36px}
+  .studio-bar .studio-brand {font-size:1.24rem;gap:6px}
+  .studio-bar .studio-brand svg {width:26px;height:26px}
+  .studio-bar .studio-nav > * {font-size:min(.84rem,1.86vw);gap:5px}
+  .studio-bar .studio-search input {padding-block:5px;font-size:.86rem}
+  .studio-bar .studio-search button {width:36px;height:34px}
+  .studio-bar .studio-profile {min-width:36px}
+  .studio-bar .studio-profile span {width:36px;height:36px;font-size:1rem}
+  html[data-theme] body :is(.studio-bar .mobile-search,.ticket-controls button,.rail-heading button) {
+    min-height:36px;width:36px;height:36px;
+  }
+  html[data-theme] body :is(.button.secondary,.button:not(.secondary),.studio-bar .studio-login,.header-library,.hero-actions .guide-launch) {
+    min-height:38px;padding:7px 14px;gap:6px;font-size:.85rem;
+  }
+  html[data-theme] body .archive-shell .hero-actions .button {padding:4px 5px 4px 14px;gap:8px}
+  .hero-actions .button svg {padding:5px}
+  html[data-theme] body :is(.journal-tabs a,.journal-tabs button,.settings-room nav a,.archive-filters button,.archive-filters select) {
+    min-height:36px;padding:6px 12px;font-size:.82rem;
+  }
+  html[data-theme] body .glass-option {min-height:38px;padding:7px 11px;font-size:.85rem}
+}
+@media (max-width:650px) {
+  html[data-theme] body .archive-shell .studio-bar {padding-block:4px}
+  html[data-theme] body .archive-shell .button {min-height:44px;padding-block:8px;font-size:.86rem}
+}
