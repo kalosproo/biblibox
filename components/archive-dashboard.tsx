@@ -1,3 +1,4 @@
+import { MovieBoard } from './movie-board';
 import { JournalSpotlight } from './journal-spotlight';
 
 import Link from 'next/link';
@@ -10,6 +11,7 @@ export function ArchiveDashboard({ items, preview = false, type = '', query, nam
 }) {
   const base = preview ? '/' : '/home';
   return <div className="cinema-dashboard journal">
+    {!query && !type && <MovieBoard />}
     <JournalSpotlight name={name} key={type + (query ?? '')} preview={preview} items={items.filter(item => !type || item.title.media_type === type).slice(0, 8)} />
     {summary}
     {preview && <GuestJournal key={query} query={query} />}

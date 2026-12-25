@@ -1,0 +1,63 @@
+html[data-theme=dark] {
+  --accent:#f5c518; --bone:#fff; --ink:#0f0f10; --on-action:#111;
+  --gold-fill:#f5c518; --line:#383839; --control-radius:99px;
+}
+html[data-theme] body:has(.archive-shell) {background:#0f0f10}
+html[data-theme] body:has(.archive-shell)::before {display:none}
+html[data-theme] .archive-shell {padding-top:0}
+.archive-shell .studio-bar {
+  top:0; padding:14px 0; border:0; border-bottom:1px solid #29292c;
+  background:#0f0f10f5; border-radius:0;box-shadow:none;
+}
+.studio-brand svg {display:none}
+.studio-brand b {font:italic 1000 1.38em/.8 var(--body-font);letter-spacing:-.09em;margin-right:.08em}
+.studio-brand span {font-weight:900;letter-spacing:-.065em}
+.studio-bar .studio-search {border-radius:99px;background:#202023}
+.studio-nav > *, .studio-dock > * {border-radius:99px}
+.studio-nav > [aria-current=page], .studio-dock > [aria-current=page] {background:#e5091421;color:#ff6068;border-color:transparent}
+.archive-shell .studio-profile span {background:#8c9eff20;color:#b7c2ff;border-color:#8c9eff55}
+.movie-board {min-width:0;display:grid;gap:22px;padding-top:24px}
+.movie-board .shelf {gap:12px;margin:0;padding:0;border:0;background:none}
+html[data-theme] body .journal .movie-board .rail-heading h2 {
+  font:760 clamp(1.25rem,2.1vw,1.85rem)/1.15 var(--body-font);letter-spacing:-.045em;
+  display:flex;align-items:center;gap:12px;margin:0;color:white;
+}
+.movie-board h2::before {content:'';width:5px;height:1em;flex:none;background:#e50914;border-radius:9px}
+.movie-board .shelf:first-child h2::before {background:#f5c518}
+.movie-board .shelf:nth-child(3) h2::before {background:#8c9eff}
+.movie-board .rail-heading button {border-radius:50%;background:#212123;border:1px solid #383839;width:44px;height:44px}
+.movie-board .shelf .poster-rail {
+  --gap:16px;--cols:7;grid-auto-columns:calc((100% + var(--gap))/var(--cols) - var(--gap));
+  gap:var(--gap);padding:3px 0 9px;scroll-padding:0;scroll-snap-type:x mandatory;
+}
+.browse-tile {display:block;min-width:0;color:#fff;border-radius:13px;scroll-snap-align:start}
+.browse-art {position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:13px;background:#202024;box-shadow:0 6px 15px #0005}
+.browse-art img {object-fit:cover}
+.browse-art b,.browse-art small {position:absolute;top:9px;left:9px;color:#111;background:#f5c518;font:850 1rem/1 var(--body-font);border-radius:9px;padding:7px 10px;box-shadow:0 2px 8px #0005}
+.browse-art small {background:#8c9eff;font-size:.7rem;border-radius:30px}
+.browse-tile strong {display:block;margin:11px 0 4px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:680 .98rem/1.35 var(--body-font);letter-spacing:-.02em}
+.browse-tile span,.browse-tile em {display:flex;align-items:center;gap:7px;font:500 .8rem/1.45 var(--body-font);color:#bebec6}
+.browse-tile em {color:#f5c518;font-weight:700;gap:4px}
+.browse-tile i {background:#717178;width:3px;height:3px;border-radius:50%}
+.board-credit {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#aaaab1;font-size:.84rem}
+.board-credit a {color:#ff6068;font-weight:700;padding-block:12px}
+@media(prefers-reduced-motion:no-preference){
+ .browse-art img {transition:transform .23s ease}
+ .browse-tile:hover img,.browse-tile:focus-visible img {transform:scale(1.045)}
+}
+.browse-tile:is(:hover,:focus-visible) strong {color:#ff6068}
+@media(max-width:1150px){.movie-board .shelf .poster-rail {--cols:6}}
+@media(max-width:960px){.movie-board .shelf .poster-rail {--cols:5}}
+@media(max-width:780px){.movie-board .shelf .poster-rail {--cols:4;--gap:12px}}
+@media(max-width:620px){
+ .movie-board {gap:14px;padding-top:14px}
+ .movie-board .shelf .poster-rail {--cols:3.2}
+ .movie-board .rail-heading div {gap:0}
+ .movie-board .rail-heading button {background:none;border:0}
+ .movie-board .rail-heading {gap:4px}
+ .movie-board .shelf {gap:6px}
+ .browse-tile strong {font-size:.9rem}
+ .browse-tile span,.browse-tile em {font-size:.74rem;gap:4px}
+}
+@media(max-width:500px){.movie-board .shelf .poster-rail {--cols:2.45}}
+@media(max-width:355px){.movie-board .shelf .poster-rail {--cols:2.1}}

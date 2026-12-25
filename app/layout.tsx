@@ -13,6 +13,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import './cinema.css';
 import './glass.css';
+import './movies.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },

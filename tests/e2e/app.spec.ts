@@ -285,3 +285,18 @@ test('phone filter disclosure preserves genre and keeps the layout switch reacha
   await expect(toggle).toBeHidden();
   await expect(genre).toHaveValue('Crime');
 });
+
+test('poster-first browsing opens title details and keeps journal access', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const board = page.locator('.movie-board');
+  await expect(board.getByRole('heading')).toHaveCount(3);
+  await expect(board.locator('.browse-art').first()).toBeInViewport();
+  await expect(board.getByRole('link',{name:/My journal/})).toHaveAttribute('href','#journal');
+  const card = board.locator('.browse-tile').first();
+  await expect(card).toContainText(/\d{4}(Movie|Show)/);
+  const href = await card.getAttribute('href');
+  expect(href).toMatch(/^\/title\/(movie|tv)\/\d+$/);
+  await card.click();
+  await expect(page).toHaveURL(href!);
+});

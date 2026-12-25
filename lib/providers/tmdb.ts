@@ -99,3 +99,16 @@ export async function trailerUrl(kind:string,id:number) {
   const trailer=videos.results.find(v=>v.site==='YouTube' && v.type==='Trailer' && /^[\w-]{11}$/.test(v.key));
   return trailer ? 'https://www.youtube.com/watch?v='+trailer.key : null;
 }
+
+export async function browseFeed(feed:'day'|'week'|'shows') {
+  const shows = feed === 'shows';
+  const response = await call(shows ? 'tv/on_the_air' : 'trending/all/' + feed);
+  if (!response.ok) return [];
+  const schema = item.extend({ vote_average:z.number().optional() });
+  const results = z.object({results:z.array(schema)}).parse(await response.json());
+  return results.results.flatMap(value=>{
+    const kind=shows ? 'tv' : value.media_type;
+    if (value.adult || !value.poster_path || (kind!=='movie' && kind!=='tv')) return [];
+    return [{title:summary(value,kind),rating:value.vote_average}];
+  });
+}

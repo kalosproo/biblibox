@@ -16,7 +16,7 @@ export function JournalSpotlight({ items, preview, name }: { items: ArchiveItem[
   function step(direction: number) {
     setIndex(previous => (previous + direction + items.length) % items.length);
   }
-  return <header className="journal-spotlight">
+  return <header id="journal" className="journal-spotlight">
     <Projector frame={index} />
     <div className="journal-intro">
       <p className="chapter-label"><Sparkles size={15} aria-hidden />{preview ? 'Guest edition' : 'Welcome back' + (name ? ', ' + name : '')}</p>
