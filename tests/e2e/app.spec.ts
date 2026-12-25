@@ -303,3 +303,18 @@ test('discovery below the journal opens title details and keeps journal access',
   await card.click();
   await expect(page).toHaveURL(href!);
 });
+
+test('title and information pages retain full navigation and mobile dock', async ({page}) => {
+  for(const route of ['/title/movie/157336','/about','/privacy','/terms']) {
+    await page.goto(route);
+    for(const width of [1103,390,320]) {
+      await page.setViewportSize({width,height:820});
+      const nav = page.getByRole('navigation',{name:width>650?'Watch archive':'Primary navigation'});
+      for(const name of ['Home','Library','Log a title','Insights']) {
+        await expect(nav.getByRole('link',{name,exact:true})).toBeVisible();
+      }
+      await expect(nav.getByRole('button',{name:'More'})).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});
