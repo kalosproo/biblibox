@@ -47,7 +47,8 @@ test('collection editor keeps controls inset and groups dates, flags and actions
       const box = card.getBoundingClientRect();
       const rows = (selector: string) => Array.from(card.querySelectorAll(selector),
         el => Math.round(el.getBoundingClientRect().top));
-      const controls = card.querySelectorAll('h2, textarea, input:not([type=hidden]), .glass-select, .entry-actions button');
+      // Measure the visible checkbox rows, not Radix's invisible form proxies.
+      const controls = card.querySelectorAll('h2, textarea, .entry-fields input:not([type=hidden]), .glass-select, .glass-check-row, .entry-actions button');
       return {
         overflow: document.documentElement.scrollWidth - innerWidth,
         inset: Math.min(...Array.from(controls, el => {
