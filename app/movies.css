@@ -249,7 +249,7 @@ html[data-theme] body .settings-room nav a {justify-content:center;min-height:44
 html[data-theme] body .settings-room .form-links {display:flex;flex-wrap:wrap;gap:10px}
 html[data-theme] body .settings-room .form-links .button {justify-content:center;flex:1 1 145px}
 .settings-room .profile-fields .glass-check-row + small {margin-top:-10px}
-html[data-theme] body .archive-workspace .membership-form {max-width:600px;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-block:16px}
+html[data-theme] body .form-stack.membership-form {display:grid;width:100%;max-width:600px;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-block:16px}
 .membership-form > p {grid-column:1/-1}
 html[data-theme] body .catalog-room .library-filters {gap:14px;padding:20px}
 .library-filters .filter-grid {gap:14px}
@@ -262,15 +262,15 @@ html[data-theme] body .entry-editor .glass-select > span:first-child {white-spac
 .catalog-room .search-results .entry-editor {min-width:0}
 html[data-theme] body .search-results .entry-editor .button {font-size:.87rem;line-height:1.35;min-height:46px;padding-inline:6px}
 @media(max-width:700px) {
- html[data-theme] body .archive-workspace .membership-form,html[data-theme] body .catalog-room .search-controls {grid-template-columns:minmax(0,1fr)}
+ html[data-theme] body .form-stack.membership-form,html[data-theme] body .catalog-room .search-controls {grid-template-columns:minmax(0,1fr)}
  html[data-theme] body .catalog-room :is(.search-controls,.library-filters) {gap:10px;padding:14px;border-radius:18px}
  .library-filters .filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .library-filters .saved-query {grid-column:1/-1}
  html[data-theme] body .catalog-room .library-filters .glass-select {font-size:.83rem;gap:4px;padding-inline:9px}
  .library-filters .glass-select > span:first-child {white-space:normal}
  .library-filters .advanced-filters[open] > div {gap:10px}
- .library-filters .form-links {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
- html[data-theme] body .library-filters .form-links .button {padding-inline:6px;font-size:.84rem;gap:5px}
+ .library-filters .form-links {display:grid;width:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+ html[data-theme] body .library-filters .form-links .button {width:100%;padding-inline:6px;font-size:.84rem;gap:5px}
  html[data-theme] body .catalog-room .search-controls input[type=search],html[data-theme] body .library-filters input[type=search] {font-size:16px}
  html[data-theme] body .settings-room > nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  html[data-theme] body .settings-room > nav a {padding-inline:4px;gap:5px;font-size:.78rem}
@@ -290,6 +290,9 @@ html[data-theme] body .search-results .entry-editor .button {font-size:.87rem;li
 }
 @media(max-width:359px){
  .settings-room > nav a svg {display:none}
+ html[data-theme] body .catalog-room .library-cover {gap:8px}
+ html[data-theme] body .catalog-room .library-cover .button {font-size:.78rem;padding-inline:10px;gap:5px}
+ html[data-theme] body .catalog-room .library-cover p {font-size:.81rem}
  html[data-theme] body .catalog-room .library-filters .glass-select {font-size:.77rem;padding-inline:6px}
  html[data-theme] body .search-results .entry-editor .button {font-size:.78rem}
 }
