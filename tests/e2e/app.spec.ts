@@ -28,7 +28,7 @@ test('the sample catalogue and favicon appear under production CSP', async ({ pa
   expect(favicon.ok()).toBe(true);
   expect(favicon.headers()['content-type']).toContain('icon');
   await page.getByRole('searchbox').fill('Interstellar');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('dialog', {name:'Search catalogue'}).getByRole('button', { name: 'Search', exact: true }).click();
   await expect(shelf.getByRole('link')).toHaveCount(1);
   await shelf.getByRole('link', { name: /Interstellar/ }).click();
   await expect(page.getByRole('heading', { name: 'Interstellar' })).toBeVisible();

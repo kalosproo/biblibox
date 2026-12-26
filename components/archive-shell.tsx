@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Wordmark } from './wordmark';
-import { ArrowUpRight, ChevronRight, Compass, Ellipsis, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Compass, Ellipsis, UserRound, X, ChevronDown } from 'lucide-react';
 
 const icons = { home: PanelsTopLeft, library: LibraryBig, movie: Film, anime: Sparkles, series: Tv, saved: Bookmark, heart: Heart, stats: ChartNoAxesCombined, settings: Settings, discover: Compass, search: Search, clock: Clock, play: Play, grid: Grid2X2, list: List, check: CircleCheck, add: Plus, clapper: Clapperboard };
 export function ArchiveIcon({ name }: { name: keyof typeof icons }) {
@@ -39,7 +39,17 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
   const status = params.get("status");
   const active = pathname !== "/library" ? pathname : params.get("favorite") === "1" ? "/library?favorite=1" :
     status === "planned" || status === "completed" ? "/library?status=" + status : pathname;
-  const field = useRef<HTMLInputElement>(null);
+  const [lights, setLights] = useState(true);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try { setLights(localStorage.getItem('biblibox-lights') !== 'off'); } catch {}
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  function toggleLights() {
+    setLights(!lights);
+    try { localStorage.setItem('biblibox-lights', lights ? 'off' : 'on'); } catch {}
+  }
   const mobileSearch = useRef<HTMLDialogElement>(null);
   function openSearch() {
     mobileSearch.current?.showModal();
@@ -50,8 +60,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
     function focusSearch(event: KeyboardEvent) {
       if (preview && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
         event.preventDefault();
-        if (field.current?.offsetWidth) field.current.focus();
-        else openSearch();
+        openSearch();
       }
     }
     window.addEventListener('keydown', focusSearch);
@@ -86,37 +95,40 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         <ArchiveIcon name={icon}/><span>{name}</span>
       </Link>)}
       <button type="button" aria-haspopup="dialog" aria-current={others.some(([,href]) => href===active) && pathname!=="/library" ? "page" : undefined} title="More" aria-label="More" onClick={() => more.current?.showModal()}>
-        <Ellipsis size={20} aria-hidden /><span>More</span>
+        {mobile && <Ellipsis size={20} aria-hidden />}<span>More</span>{!mobile && <ChevronDown size={14} aria-hidden />}
       </button>
     </nav>;
   }
-  function search(mobile: boolean) {
+  function search() {
     return <form key={term} action={preview ? '/#archive' : browse ? '/search' : '/library'} role="search" className="studio-search"
       onSubmit={event => {
         const value=String(new FormData(event.currentTarget).get('q')).trim();
         if(browse && value.length>=2) remember([value,...recent.filter(v=>v!==value)].slice(0,6));
         mobileSearch.current?.close();
       }}>
-      <input ref={mobile ? undefined : field} type="search" name="q" maxLength={100}
+      <input type="search" name="q" maxLength={100}
         placeholder={browse ? 'Search titles' : preview ? 'Search catalogue' : 'Search library'}
         aria-label={preview || browse ? 'Search movies, anime and series' : 'Search saved titles'} defaultValue={term} />
       {preview && type && <input type="hidden" name="type" value={type} />}
       <button type="submit" aria-label="Search"><Search size={18} aria-hidden /></button>
-      {preview && !mobile && <kbd>Ctrl K</kbd>}
     </form>;
   }
-  return <div className="archive-shell">
+  return <div className="archive-shell" data-lights={lights ? 'on' : 'off'}>
+    <div className="cinema-light" aria-hidden="true" />
     <header className="studio-bar">
       <Wordmark />
       {navigation(false)}
-      {search(false)}
-      <button className="mobile-search" aria-label="Search" aria-haspopup="dialog" onClick={openSearch}>
+      <div className="studio-tools">
+      <button className="mobile-search" title="Search" aria-label="Search" aria-haspopup="dialog" onClick={openSearch}>
         <Search size={19} aria-hidden />
       </button>
+      {!preview && <Link href="/library?status=planned" className="quick-saved" aria-label="Open watchlist" title="Watchlist"><Bookmark size={18} aria-hidden /></Link>}
       {preview ? <Link className="studio-login" href="/login"><UserRound size={17} aria-hidden />Sign in</Link> :
-        <Link className="studio-profile" aria-current={pathname.startsWith("/settings") ? "page" : undefined} href="/settings" title="Profile and settings" aria-label="Profile and settings">
-          <span>{profileName?.trim().charAt(0).toUpperCase() || 'B'}</span>
+        <Link className="studio-profile" aria-current={pathname.startsWith("/settings") ? "page" : undefined} href="/settings" title={profileName ? profileName + ' · Settings' : 'Profile and settings'} aria-label="Profile and settings">
+          <Settings size={19} aria-hidden />
         </Link>}
+      <button type="button" className="light-switch" role="switch" aria-label="Cinema lights" aria-checked={lights} onClick={toggleLights} title="Cinema lights"><span>Lights</span><i /></button>
+      </div>
     </header>
     {browse && recent.length > 0 && <div className="browse-search">
       <div className="search-pills">{recent.map(value=><span key={value}>
@@ -131,7 +143,7 @@ export function ArchiveShell({ children, preview = false, type = '', query = '',
         <header><h2>{preview || browse ? 'Search catalogue' : 'Search library'}</h2>
           <button aria-label="Close search" onClick={() => mobileSearch.current?.close()}><X size={19} aria-hidden /></button>
         </header>
-        {search(true)}
+        {search()}
         {!preview && !browse && <Link href="/search" onClick={() => mobileSearch.current?.close()}>Search catalogue <ArrowUpRight size={17} aria-hidden /></Link>}
       </section>
     </dialog>

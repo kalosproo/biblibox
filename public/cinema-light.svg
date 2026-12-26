@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">
+ <defs>
+  <linearGradient id="silk" x2="0" y2="1">
+   <stop stop-color="#dedbd4" stop-opacity=".09"/>
+   <stop offset="1" stop-color="#18181a" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="beam"><stop stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#ddd" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="1220" cy="465" rx="630" ry="230" fill="url(#beam)"/>
+ <path fill="url(#silk)" d="M0 640C350 360 440 870 850 623S1230 385 1440 500V900H0Z"/>
+ <path fill="url(#silk)" d="M0 733C425 565 546 834 962 641S1320 566 1440 620V900H0Z"/>
+ <path fill="url(#silk)" d="M0 796C408 620 899 930 1440 675V900H0Z"/>
+</svg>

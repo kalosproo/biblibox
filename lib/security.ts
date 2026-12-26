@@ -12,7 +12,7 @@ export function contentSecurityPolicy(nonce: string) {
     "font-src 'self'",
     `img-src 'self' data: blob: https://upload.wikimedia.org https://image.tmdb.org https://s4.anilist.co ${origin}`.trim(),
     `connect-src 'self' ${origin} ${firebaseHost} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com`,
-    `frame-src 'self' ${firebaseHost} https://www.google.com`,
+    `frame-src 'self' ${firebaseHost} https://www.google.com https://embed.vidrift.net`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

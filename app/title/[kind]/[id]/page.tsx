@@ -1,4 +1,5 @@
 import { PosterRail } from '@/components/poster-rail';
+import { Screening } from '@/components/screening';
 import { Poster } from '@/components/poster';
 import { discoverTitles, trailerUrl } from '@/lib/providers/tmdb';
 import { JournalField } from '@/components/journal-field';
@@ -16,7 +17,7 @@ import Link from 'next/link';
 import { getOrCacheTitle } from '@/lib/providers';
 import { titleIdentity } from '@/lib/validation/title';
 import { sampleArchive } from '@/lib/sample-archive';
-import { ArrowUpRight, LibraryBig, Play } from 'lucide-react';
+import { ArrowUpRight, LibraryBig } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 type TitleProps = { params: Promise<{ kind: string; id: string }> };
@@ -50,7 +51,10 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
         {cover && <Image className="title-backdrop" alt="" src={cover} width={192} height={288} preload />}
         <div><h1>{item.title.name}</h1><p>{item.title.media_type} · {item.title.release_date?.slice(0,4)} · {item.genre}</p></div>
       </div>
-      <Link className="button" href="/login">Sign in to add this title</Link>
+      <div className="screen-actions">
+        <Screening kind={identity.data.source_kind} id={identity.data.external_id} name={item.title.name} />
+        <Link className="button secondary" href="/login">Sign in to add this title</Link>
+      </div>
     </article>;
   }
   const db = await serverClient();
@@ -80,9 +84,12 @@ export default async function TitlePage({ params }: { params: Promise<{ kind: st
             <h1>{title.name}</h1>
             {title.genres.length > 0 && <p className="title-genres">{title.genres.join(' · ')}</p>}
           </div>
-          {trailer && <a className="button secondary title-trailer" href={trailer} rel="noreferrer" target="_blank" aria-label="Watch trailer on YouTube">
-            <Play size={16} aria-hidden />Watch trailer<ArrowUpRight size={16} aria-hidden />
-          </a>}
+          <div className="screen-actions">
+            <Screening key={title.id} kind={identity.data.source_kind} id={identity.data.external_id} name={title.name} standalone={title.source_kind==='anime' && title.episode_count===1} />
+            {trailer && <a className="button secondary title-trailer" href={trailer} rel="noreferrer" target="_blank" aria-label="Watch trailer on YouTube">
+              Trailer<ArrowUpRight size={15} aria-hidden />
+            </a>}
+          </div>
         </div>
       </header>
       <div className="container-width page-stack">

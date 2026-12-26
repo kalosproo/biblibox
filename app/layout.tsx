@@ -15,6 +15,7 @@ import './glass.css';
 import './movies.css';
 import './title-details.css';
 import './entry-editor.css';
+import './screening.css';
 
 export const metadata: Metadata = {
   title: { default: brand, template: `%s | ${brand}` },
